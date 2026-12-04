@@ -141,6 +141,10 @@ table.log th{color:var(--sub);font-size:13px;font-weight:600}
 h2{font-size:20px;margin:0 0 14px}
 .hidden{display:none}
 a{color:var(--accent)}
+
+/* 禁止選取文字（輸入框除外） */
+body { -webkit-user-select: none; user-select: none; }
+input, textarea { -webkit-user-select: text; user-select: text; }
 </style>
 </head>
 <body>
@@ -805,6 +809,16 @@ document.addEventListener("keydown", e=>{
 
 renderSetup();
 initFS();
+
+/* 禁止右鍵與複製 */
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("copy", e => { if (e.target.tagName !== "INPUT") e.preventDefault(); });
+document.addEventListener("cut", e => { if (e.target.tagName !== "INPUT") e.preventDefault(); });
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && ["c","x","a"].includes(e.key.toLowerCase())) {
+    if (e.target.tagName !== "INPUT") e.preventDefault();
+  }
+});
 </script>
 </body>
 </html>

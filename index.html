@@ -580,6 +580,7 @@ function renderQ(){
   </div>
   <div class="card">
     <div class="qhead">
+      <span class="pill" style="background:var(--accent);color:#fff">Q${q.id}</span>
       <span class="pill">${esc(q.category)}</span>
       <span class="pill grey">${esc(srcNames)}</span>
       ${S.wrong[q.id]>0?`<span class="pill grey">錯過 ${S.wrong[q.id]} 次</span>`:""}

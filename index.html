@@ -559,6 +559,11 @@ function renderQ(){
       <div class="vhead">${good?"正確！":"不正確"}</div>
       <div class="ans">正確答案：${q.answer}${good?"":"　你選了："+(Q.picked>=0?LETTERS[Q.picked]:"（未選）")}</div>
       <div class="ex"><b>題解：</b>${esc(expl(q.id))}</div>
+      ${q.id===1105?`<div class="qimgs" style="margin-top:12px">
+        <img src="images/q1105_table1.jpg" alt="表1" style="max-width:100%;margin:8px 0">
+        <img src="images/q1105_table2.jpg" alt="表2" style="max-width:100%;margin:8px 0">
+        <img src="images/q1105_flow.jpg" alt="流程圖" style="max-width:100%;margin:8px 0">
+      </div>`:''}
     </div>`;
   }
   if (isMem){

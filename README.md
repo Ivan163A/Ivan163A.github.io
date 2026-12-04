@@ -1,7 +1,14 @@
-# Ivan163A.github.io
+# CISP 模擬考試系統（iOS 手機版）
 
-CISP 模擬考試系統（繁體中文／iOS 手機版）。
+繁體中文單檔題庫，適合 Safari「加入主畫面」。
 
-站點：https://ivan163a.github.io/
+## 使用
 
-同源程式庫：[cisp-ios](https://github.com/Ivan163A/cisp-ios)
+1. 用 Safari 打開 GitHub Pages 網址（見下方）
+2. 分享 → 加入主畫面
+3. 答題進度保存在瀏覽器 localStorage
+
+## 內容
+
+- 1176 題（測試／背題模式）
+- 單檔 `index.html`，無需安裝

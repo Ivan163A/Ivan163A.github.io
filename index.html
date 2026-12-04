@@ -764,6 +764,8 @@ function cycleBank(dir){
 
 document.addEventListener("keydown", e=>{
   if (e.target.tagName === "INPUT") return;
+  /* 允許 Ctrl/Cmd 組合鍵（複製、貼上等） */
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
 
   if (HELP){

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
+<!-- copy-enabled 202612040411 -->
 <!-- img-bust 0302 -->
 <!-- updated 202612040246 -->
 
@@ -148,6 +149,12 @@ table.log th{color:var(--sub);font-size:13px;font-weight:600}
 h2{font-size:20px;margin:0 0 14px}
 .hidden{display:none}
 a{color:var(--accent)}
+
+/* 允許選取與複製 */
+body, p, span, div, li, td, th, .qstem, .opt { 
+  -webkit-user-select: text !important; 
+  user-select: text !important; 
+}
 </style>
 </head>
 <body>

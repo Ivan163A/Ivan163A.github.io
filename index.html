@@ -84,13 +84,22 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom
 .qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .pill{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
 .pill.grey{background:var(--line);color:var(--sub)}
-.qstem{font-size:calc(19.5px * var(--fs-scale));font-weight:600;line-height:1.75;margin:0 0 20px;white-space:pre-line}
+.qstem{font-size:calc(19.5px * var(--fs-scale));font-weight:500;line-height:1.75;margin:0 0 20px;white-space:pre-line;overflow-wrap:anywhere;word-break:break-word}
 .qstem .neg{color:var(--bad);font-weight:800}
+.qstem .vpoints{margin:.55em 0 .7em;font-size:calc(16.5px * var(--fs-scale));font-weight:400;line-height:1.65;white-space:normal}
+.qstem .vp{margin:.18em 0}
+.qstem .blank{
+  display:inline-block;min-width:3.4em;height:.86em;margin:0 .18em;
+  border-bottom:2px solid currentColor;vertical-align:baseline;
+}
+.qfig{text-align:center;margin:16px 0}
+.qfig img{max-width:100%;max-height:45vh;object-fit:contain;border-radius:12px;border:1px solid var(--line);vertical-align:middle}
 .opts{display:flex;flex-direction:column;gap:10px}
 .opt{
   display:flex;gap:13px;align-items:flex-start;text-align:left;width:100%;
   border:1.5px solid var(--line);background:var(--card);color:var(--ink);
   padding:14px 16px;border-radius:13px;font:inherit;font-size:calc(16.5px * var(--fs-scale));line-height:1.6;cursor:pointer;transition:.12s;
+  overflow-wrap:anywhere;word-break:break-word;
 }
 .opt:hover{border-color:var(--accent);background:var(--accent-soft)}
 .opt .k{flex:none;width:27px;height:27px;border-radius:8px;background:var(--line);
@@ -109,8 +118,10 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom
 .verdict .vhead{font-weight:700;font-size:calc(17px * var(--fs-scale));margin-bottom:8px}
 .verdict.ok .vhead{color:var(--ok)} .verdict.bad .vhead{color:var(--bad)}
 .verdict .ans{font-weight:700;margin-bottom:8px}
-.verdict .ex{font-size:calc(15.5px * var(--fs-scale));line-height:1.75}
+.verdict .ex{font-size:calc(15.5px * var(--fs-scale));line-height:1.75;overflow-wrap:anywhere;word-break:break-word}
 .verdict .ex b{color:var(--accent)}
+.ex .exp,.exbody .exp{margin:0 0 .7em}
+.ex .exp:last-child,.exbody .exp:last-child{margin-bottom:0}
 .foot{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
 .kbd-btn{
   appearance:none;flex:none;width:36px;height:36px;padding:0;
@@ -145,6 +156,7 @@ select,input[type=text]{
 .mem .opt.right .k{background:var(--ok);color:#fff}
 .exbox{margin-top:16px;padding:16px 18px;border-radius:13px;background:var(--accent-soft);border:1px solid var(--line)}
 .exbox .lbl{font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.5px;margin-bottom:6px}
+.exbox .exbody{overflow-wrap:anywhere;word-break:break-word;font-size:calc(15.5px * var(--fs-scale));line-height:1.75}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
   padding:10px 18px;border-radius:22px;font-size:14.5px;box-shadow:var(--shadow);opacity:0;transition:.25s;pointer-events:none;z-index:50}
 .toast.show{opacity:1}
@@ -470,6 +482,11 @@ const NEG_PHRASES = [
   "沒有體現","没有体现","沒有使用","没有使用",
   "不在考慮範圍","不在考虑范围","不在其中",
   "不推薦使用","不推荐使用","不推薦","不推荐",
+  "不適合作為理由","不适合作为理由","不適合為理由","不适合为理由","不適合","不适合",
+  "不太合適的一條","不太合适的一条","不太合適","不太合适",
+  "無法實現","无法实现",
+  "不提供以下","不提供",
+  "不要求",
   "不支持","不好的","不符合","不利於","不利于","不可取","不恰當","不恰当",
   "不必須","不必须",
   "不屬於","不属于","不屬于",
@@ -508,17 +525,124 @@ function findNegRanges(s){
   return ranges;
 }
 
-function stemHtml(stem){
-  const s = String(stem);
-  const ranges = findNegRanges(s);
+function findBlankRanges(s){
+  const ranges = [];
+  const re = /[（(][\u3000\s]+[）)]/g;
+  let m;
+  while ((m = re.exec(s))) ranges.push([m.index, m.index + m[0].length]);
+  return ranges;
+}
+
+function formatStemText(s){
+  s = String(s);
+  const marks = [];
+  for (const [a,b] of findNegRanges(s)) marks.push({a,b,type:"neg"});
+  for (const [a,b] of findBlankRanges(s)) marks.push({a,b,type:"blank"});
+  marks.sort((x,y)=> x.a - y.a || y.b - x.b);
+  const kept = [];
+  let end = -1;
+  for (const m of marks){
+    if (m.a < end) continue;
+    kept.push(m);
+    end = m.b;
+  }
   let out = "", pos = 0;
-  for (const [a,b] of ranges){
-    out += esc(s.slice(pos,a)).replace(/\n/g,"<br>");
-    out += '<span class="neg">' + esc(s.slice(a,b)).replace(/\n/g,"<br>") + "</span>";
-    pos = b;
+  for (const m of kept){
+    out += esc(s.slice(pos, m.a)).replace(/\n/g,"<br>");
+    if (m.type === "neg") out += '<span class="neg">' + esc(s.slice(m.a, m.b)).replace(/\n/g,"<br>") + "</span>";
+    else out += '<span class="blank" aria-label="填空"></span>';
+    pos = m.b;
   }
   return out + esc(s.slice(pos)).replace(/\n/g,"<br>");
 }
+
+/* Packed (1)(2)(3) lists: split and shrink at render time. Do not treat every "(1)" as a list. */
+function findPackedRun(line){
+  const hits = [];
+  const re = /[(（]\s*(\d+)\s*[.．]?\s*[)）]/g;
+  let m;
+  while ((m = re.exec(line))) hits.push({n:Number(m[1]), index:m.index, end:m.index+m[0].length, text:m[0]});
+  let best = null;
+  for (let i = 0; i < hits.length; i++){
+    if (hits[i].n !== 1) continue;
+    let j = i, expect = 1;
+    while (j < hits.length && hits[j].n === expect){ j++; expect++; }
+    if (j - i >= 2){
+      const run = {start:hits[i].index, hits:hits.slice(i,j)};
+      if (!best || run.hits.length > best.hits.length) best = run;
+    }
+  }
+  return best;
+}
+
+function peelViewpointTrailer(lastItem, leadIn){
+  const qIdx = lastItem.search(/請問/);
+  if (qIdx > 0) return [lastItem.slice(0,qIdx), lastItem.slice(qIdx)];
+  if (/在\s*$/.test(leadIn)){
+    const m = lastItem.match(/中[，,。；;？?]?/);
+    if (m && m.index > 0) return [lastItem.slice(0,m.index), lastItem.slice(m.index)];
+  }
+  const m2 = lastItem.match(/[。．](?=下列|這些|可以)/);
+  if (m2) return [lastItem.slice(0, m2.index+1), lastItem.slice(m2.index+1)];
+  return [lastItem, ""];
+}
+
+function viewpointSegments(stem){
+  const lines = String(stem).split("\n");
+  const segs = [];
+  let buf = [];
+  const flush = ()=>{
+    if (buf.length){ segs.push({type:"text", text:buf.join("\n")}); buf = []; }
+  };
+  for (const line of lines){
+    const run = findPackedRun(line);
+    if (!run){ buf.push(line); continue; }
+    const lead = line.slice(0, run.start);
+    const items = [];
+    for (let i = 0; i < run.hits.length; i++){
+      const a = run.hits[i].index;
+      const b = i+1 < run.hits.length ? run.hits[i+1].index : line.length;
+      items.push(line.slice(a, b));
+    }
+    const [last, trailer] = peelViewpointTrailer(items[items.length-1], lead);
+    items[items.length-1] = last;
+    if (lead) buf.push(lead);
+    flush();
+    segs.push({type:"vpoints", items: items.map(t => t.replace(/[；;，,、]+\s*$/, "").trimEnd())});
+    if (trailer) buf.push(trailer);
+  }
+  flush();
+  return segs;
+}
+
+function stemHtml(stem){
+  return viewpointSegments(stem).map(seg => {
+    if (seg.type === "vpoints"){
+      return '<div class="vpoints">' + seg.items.map(it => '<p class="vp">' + formatStemText(it) + "</p>").join("") + "</div>";
+    }
+    return formatStemText(seg.text);
+  }).join("");
+}
+
+/* Break 題解 at 選項A/B/C/D (and 选项), avoiding acronyms such as BLP/DOI/ACL. Keep existing newlines. */
+function formatExpl(text){
+  const s = String(text);
+  const re = /(?:選項|选项)\s*[A-D](?![A-Za-z0-9])/g;
+  const parts = [];
+  let pos = 0, m;
+  while ((m = re.exec(s))){
+    if (m.index === 0 || m.index === pos) continue;
+    const between = s.slice(pos, m.index);
+    if (!between.trim()){ continue; }
+    parts.push(between);
+    pos = m.index;
+  }
+  parts.push(s.slice(pos));
+  return parts.map(p => p.replace(/^\s+|\s+$/g,"")).filter(Boolean)
+    .map(p => `<p class="exp">${esc(p).replace(/\n/g,"<br>")}</p>`).join("");
+}
+
+function explHtml(id){ return formatExpl(expl(id)); }
 
 const BANK_NAMES = {
   q545:"545 題庫", real:"CISP 真題", sets500:"500 套重點題",
@@ -755,7 +879,7 @@ function openResultSheet(){
         <div class="verdict ${good?"ok":"bad"}">
           <div class="vhead" id="sheetTitle">${good?"正確！":"不正確"}</div>
           <div class="ans">正確答案：${q.answer}${good?"":"　你選了："+(Q.picked>=0?LETTERS[Q.picked]:"（未選）")}</div>
-          <div class="ex"><b>題解：</b>${esc(expl(q.id))}</div>
+          <div class="ex"><b>題解：</b>${explHtml(q.id)}</div>
         </div>
       </div>
       <div class="sheet-foot">
@@ -815,12 +939,12 @@ function renderQ(){
     verdict = `<div class="verdict ${good?"ok":"bad"}">
       <div class="vhead">${good?"正確！":"不正確"}</div>
       <div class="ans">正確答案：${q.answer}${good?"":"　你選了："+(Q.picked>=0?LETTERS[Q.picked]:"（未選）")}</div>
-      <div class="ex"><b>題解：</b>${esc(expl(q.id))}</div>
+      <div class="ex"><b>題解：</b>${explHtml(q.id)}</div>
       
     </div>`;
   }
   if (isMem){
-    verdict = `<div class="exbox"><div class="lbl">題解</div><div>${esc(expl(q.id))}</div></div>`;
+    verdict = `<div class="exbox"><div class="lbl">題解</div><div class="exbody">${explHtml(q.id)}</div></div>`;
   }
 
   const isLast = Q.i + 1 >= Q.queue.length;
@@ -844,8 +968,8 @@ function renderQ(){
       ${S.wrong[q.id]>0?`<span class="pill grey">錯過 ${S.wrong[q.id]} 次</span>`:""}
       ${S.mem[q.id]==="k"?`<span class="pill grey">背題：會</span>`:""}
     </div>
-    <p class="qstem">${stemHtml(q.stem)}</p>
-    ${Q_IMAGES[q.id] ? `<div style="text-align:center;margin:16px 0"><img src="${Q_IMAGES[q.id]}" alt="題目示意圖" style="max-width:100%;border-radius:12px;border:1px solid var(--line)"></div>` : ""}
+    <div class="qstem">${stemHtml(q.stem)}</div>
+    ${Q_IMAGES[q.id] ? `<div class="qfig"><img src="${Q_IMAGES[q.id]}" alt="題目示意圖"></div>` : ""}
     <div class="opts">${optsHtml}</div>
     ${verdict}
     <div class="foot">

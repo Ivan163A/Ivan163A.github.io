@@ -56,9 +56,6 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom
 .small{font-size:13.5px}
 
 /* ---- setup ---- */
-.hero{padding:26px 22px;margin-bottom:16px}
-.hero h1{margin:0 0 6px;font-size:calc(25px * var(--fs-scale))}
-.hero p{margin:0;color:var(--sub);font-size:calc(15px * var(--fs-scale))}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
 @media(max-width:620px){.modes{grid-template-columns:1fr}}
 .mode{padding:20px;cursor:pointer;transition:.15s;border-width:2px}
@@ -570,11 +567,6 @@ function renderSetup(){
   const resume   = !!(S.study && S.study.sig===studySig(sel,"mem"));
 
   view.innerHTML = `
-  <div class="card hero">
-    <h1>CISP 模擬考試系統</h1>
-    <p>共 ${BANK.length} 題</p>
-  </div>
-
   <div class="modes">
     <div class="card mode" id="mTest">
       <span class="tag">TEST MODE</span>

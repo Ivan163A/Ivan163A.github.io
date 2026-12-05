@@ -161,6 +161,14 @@ a{color:var(--accent)}
   font-variant-numeric:tabular-nums;text-align:center;cursor:pointer;border-radius:8px;
 }
 .fsctl #fsLabel:hover{color:var(--accent)}
+
+.range-toggle{
+  appearance:none;width:100%;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;border:0;background:transparent;color:var(--ink);font:inherit;
+  font-size:15px;font-weight:600;cursor:pointer;padding:0;text-align:left;
+}
+.range-toggle .muted{font-weight:500;font-size:13.5px;color:var(--sub)}
+.range-card #rangeBody{margin-top:16px}
 /* 允許選取與複製 */
 body, p, span, div, li, td, th, .qstem, .opt { 
   -webkit-user-select: text !important; 
@@ -420,6 +428,7 @@ function studySig(sel, mode){
 }
 
 /* ============ setup screen ============ */
+let rangeOpen = false;
 function renderSetup(){
   Q = null;
   homeBtn.classList.add("hidden");
@@ -439,26 +448,28 @@ function renderSetup(){
   view.innerHTML = `
   <div class="card hero">
     <h1>CISP 模擬考試系統</h1>
-    <p>共 ${BANK.length} 題 · 答完即時顯示答案和題解 · 進度自動保存，可連接進度文件帶走 · 背題進度自動續上</p>
-    <p class="kbd">鍵盤：<b>←</b> <b>→</b> 切換題庫來源 · <b>Enter</b> 開始測試 · <b>M</b> 背題模式 · <b>T</b> 主題 · <b>?</b> 全部快捷鍵</p>
+    <p>共 ${BANK.length} 題</p>
   </div>
 
   <div class="modes">
     <div class="card mode" id="mTest">
       <span class="tag">TEST MODE</span>
       <h3>測試模式</h3>
-      <p>一次一題。選完答案立刻批改：綠色為正確、紅色為選錯，隨後顯示答案和題解，點“下一題”繼續。適合模擬考試。</p>
+      <p>選完即時批改，並顯示答案和題解。</p>
     </div>
     <div class="card mode" id="mMem">
       <span class="tag">STUDY MODE</span>
       <h3>背題模式</h3>
-      <p>直接顯示正確答案和題解。自己評“會”或“不會”，不會的會循環重複；進度自動記住，下次按 M 從上次那題繼續。</p>
-      <p class="kbd">背題進度：已會 <b>${memKnown}</b> · 待背 <b>${memLeft}</b>${resume?' · <b>按 M 繼續上次位置</b>':""}</p>
+      <p>對照答案自評「會」或「不會」。已會 ${memKnown} · 待背 ${memLeft}${resume?' · 可繼續上次位置':""}</p>
     </div>
   </div>
 
-  <div class="card">
-    <h2>題目範圍</h2>
+  <div class="card range-card">
+    <button type="button" class="range-toggle" id="rangeToggle" aria-expanded="${rangeOpen?"true":"false"}">
+      <span>範圍設定</span>
+      <span class="muted" id="rangeSummary"></span>
+    </button>
+    <div id="rangeBody" class="${rangeOpen?"":"hidden"}">
     <div class="field">
       <label>題庫來源</label>
       <div class="chips" id="selBank"></div>
@@ -490,6 +501,7 @@ function renderSetup(){
       <button class="btn ghost small" id="resetWrong">清空錯題本</button>
       <button class="btn ghost small" id="resetAll">清除全部進度</button>
     </div>
+    </div>
   </div>
 
   <div class="card">
@@ -500,9 +512,7 @@ function renderSetup(){
       <button class="btn ghost small" id="expBtn">導出進度文件</button>
       <button class="btn ghost small" id="impBtn">導入進度文件</button>
     </div>
-    <p class="note">進度默認只存在瀏覽器裏，<b>換瀏覽器、換文件夾、瀏覽器開了「退出時清除站點數據」或用無痕窗口，都會看不到記錄</b>。
-      建議點一次「連接進度文件…」，選一個固定的文件（如桌面的 CISP進度.json），之後每次答題都會自動寫進去，下次打開自動讀回；
-      「導出／導入進度文件」是同一份備份的手動版，可以拷去 U 盤帶到任何電腦。</p>
+    <p class="note">進度預設只存在本瀏覽器。建議連接進度文件，以免換瀏覽器或清除數據後丟失。</p>
   </div>`;
 
   const bankOpts = [["all","全部題庫",banks.all]];
@@ -523,6 +533,19 @@ function renderSetup(){
         v=>{ sel.random = v==="r"; renderSetup(); });
 
   document.getElementById("sPool").textContent = poolOf(sel).length;
+
+  const rangeBits = [
+    sel.bank==="all" ? "全部題庫" : bankLabel(sel.bank),
+    sel.cat==="all" ? "全部分類" : sel.cat,
+    sel.wrong ? "只做錯題本" : null,
+    poolAll.length + " 題"
+  ].filter(Boolean);
+  document.getElementById("rangeSummary").textContent = rangeBits.join(" · ");
+  document.getElementById("rangeToggle").onclick = ()=>{
+    rangeOpen = !rangeOpen;
+    document.getElementById("rangeBody").classList.toggle("hidden", !rangeOpen);
+    document.getElementById("rangeToggle").setAttribute("aria-expanded", rangeOpen?"true":"false");
+  };
 
   document.getElementById("mTest").onclick = ()=> startQuiz("test");
   document.getElementById("mMem").onclick  = ()=> startQuiz("mem");

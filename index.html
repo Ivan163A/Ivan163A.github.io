@@ -84,7 +84,12 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom
 .qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .pill{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
 .pill.grey{background:var(--line);color:var(--sub)}
-.qstem{font-size:calc(19.5px * var(--fs-scale));font-weight:500;line-height:1.75;margin:0 0 20px;white-space:pre-line;overflow-wrap:anywhere;word-break:break-word}
+.qstem{font-size:calc(19.5px * var(--fs-scale));font-weight:500;line-height:1.75;margin:0 0 20px;white-space:pre-line;overflow-wrap:break-word;word-break:normal}
+.qstem .qsent{margin:.55em 0;white-space:pre-line}
+.qstem .qsent:first-child{margin-top:0}
+.qstem .qsent:last-child{margin-bottom:0}
+.qstem .qsent.ask{margin-top:.85em}
+.qstem .blank-keep{white-space:nowrap}
 .qstem .neg{color:var(--bad);font-weight:800}
 .qstem .vpoints{margin:.55em 0 .7em;font-size:calc(16.5px * var(--fs-scale));font-weight:400;line-height:1.65;white-space:normal}
 .qstem .vp{margin:.18em 0}
@@ -99,7 +104,7 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom
   display:flex;gap:13px;align-items:flex-start;text-align:left;width:100%;
   border:1.5px solid var(--line);background:var(--card);color:var(--ink);
   padding:14px 16px;border-radius:13px;font:inherit;font-size:calc(16.5px * var(--fs-scale));line-height:1.6;cursor:pointer;transition:.12s;
-  overflow-wrap:anywhere;word-break:break-word;
+  overflow-wrap:break-word;word-break:normal;
 }
 .opt:hover{border-color:var(--accent);background:var(--accent-soft)}
 .opt .k{flex:none;width:27px;height:27px;border-radius:8px;background:var(--line);
@@ -118,7 +123,8 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom
 .verdict .vhead{font-weight:700;font-size:calc(17px * var(--fs-scale));margin-bottom:8px}
 .verdict.ok .vhead{color:var(--ok)} .verdict.bad .vhead{color:var(--bad)}
 .verdict .ans{font-weight:700;margin-bottom:8px}
-.verdict .ex{font-size:calc(15.5px * var(--fs-scale));line-height:1.75;overflow-wrap:anywhere;word-break:break-word}
+.verdict .ex{font-size:calc(15.5px * var(--fs-scale));line-height:1.75;overflow-wrap:break-word;word-break:normal}
+.verdict .ex .ex-long,.exbox .exbody .ex-long{font-size:calc(14px * var(--fs-scale))}
 .verdict .ex b{color:var(--accent)}
 .ex .exp,.exbody .exp{margin:0 0 .7em}
 .ex .exp:last-child,.exbody .exp:last-child{margin-bottom:0}
@@ -156,7 +162,7 @@ select,input[type=text]{
 .mem .opt.right .k{background:var(--ok);color:#fff}
 .exbox{margin-top:16px;padding:16px 18px;border-radius:13px;background:var(--accent-soft);border:1px solid var(--line)}
 .exbox .lbl{font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.5px;margin-bottom:6px}
-.exbox .exbody{overflow-wrap:anywhere;word-break:break-word;font-size:calc(15.5px * var(--fs-scale));line-height:1.75}
+.exbox .exbody{overflow-wrap:break-word;word-break:normal;font-size:calc(15.5px * var(--fs-scale));line-height:1.75}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
   padding:10px 18px;border-radius:22px;font-size:14.5px;box-shadow:var(--shadow);opacity:0;transition:.25s;pointer-events:none;z-index:50}
 .toast.show{opacity:1}
@@ -533,30 +539,91 @@ function findBlankRanges(s){
   return ranges;
 }
 
-function formatStemText(s){
-  s = String(s);
-  const marks = [];
-  for (const [a,b] of findNegRanges(s)) marks.push({a,b,type:"neg"});
-  for (const [a,b] of findBlankRanges(s)) marks.push({a,b,type:"blank"});
-  marks.sort((x,y)=> x.a - y.a || y.b - x.b);
-  const kept = [];
-  let end = -1;
-  for (const m of marks){
-    if (m.a < end) continue;
-    kept.push(m);
-    end = m.b;
+/* ===== typography first pass helpers (render-time only) ===== */
+function splitChineseSentences(text){
+  const ENDERS = new Set(["。","！","？"]);
+  const CLOSERS = new Set(["」","』","”","’","）",")","】","》","〉"]);
+  const s = String(text);
+  const parts = [];
+  let buf = "";
+  for (let i = 0; i < s.length; ){
+    buf += s[i];
+    if (ENDERS.has(s[i])){
+      let j = i + 1;
+      while (j < s.length && ENDERS.has(s[j])){ buf += s[j]; j++; }
+      while (j < s.length && CLOSERS.has(s[j])){ buf += s[j]; j++; }
+      parts.push(buf);
+      buf = "";
+      i = j;
+      continue;
+    }
+    i++;
   }
-  let out = "", pos = 0;
-  for (const m of kept){
-    out += esc(s.slice(pos, m.a)).replace(/\n/g,"<br>");
-    if (m.type === "neg") out += '<span class="neg">' + esc(s.slice(m.a, m.b)).replace(/\n/g,"<br>") + "</span>";
-    else out += '<span class="blank" aria-label="填空"></span>';
-    pos = m.b;
-  }
-  return out + esc(s.slice(pos)).replace(/\n/g,"<br>");
+  if (buf) parts.push(buf);
+  return parts.filter(p => p.trim());
 }
 
-/* Packed (1)(2)(3) lists: split and shrink at render time. Do not treat every "(1)" as a list. */
+function isAskSentence(sent){
+  return /下列|以下|請問|不包括|不屬於|不適[合宜]|不太合適|無法實現|不提供|不要求|哪一|哪項|哪種|哪些|正確的是|錯誤的是|說法正確|說法錯誤|描述正確|描述錯誤|會有什麼|（[\u3000\s]+）/.test(String(sent));
+}
+
+function stemListLineCount(stem){
+  let n = 0;
+  for (const line of String(stem).split("\n")){
+    if (/^\s*(?:[(（]\s*\d+\s*[)）]|\d+\s*[.．、]|[①②③④⑤⑥⑦⑧⑨⑩]|[IVX]+\s*[.．、)]|(?:I|II|III|IV|V|VI)\b)/.test(line)) n++;
+  }
+  return n;
+}
+
+function peelBlankCueLen(before){
+  const cues = [
+    "不包括下列","不包括以下","不屬於下列","不屬於以下",
+    "下列選項中","下列選項","以下哪一項","以下哪一","下列哪一項","下列哪一",
+    "哪一個","哪一項","哪一種","哪一些","哪項","哪種","哪些",
+    "下列","以下"
+  ];
+  for (const c of cues){
+    if (before.endsWith(c)) return c.length;
+  }
+  const m = before.match(/[？?]\s*$/);
+  if (m) return m[0].length;
+  return 0;
+}
+
+function formatStemText(s){
+  s = String(s);
+  const negs = findNegRanges(s).map(([a,b]) => ({a,b}));
+  const keeps = [];
+  for (const [a,b] of findBlankRanges(s)){
+    const cueLen = peelBlankCueLen(s.slice(0, a));
+    keeps.push({a: a - cueLen, b, blankAt: a});
+  }
+  function emitRange(from, to){
+    if (from >= to) return "";
+    let html = "", p = from;
+    for (const n of negs){
+      if (n.b <= from || n.a >= to) continue;
+      const a = Math.max(n.a, from);
+      const b = Math.min(n.b, to);
+      if (a < p) continue;
+      html += esc(s.slice(p, a)).replace(/\n/g,"<br>");
+      html += '<span class="neg">' + esc(s.slice(a, b)).replace(/\n/g,"<br>") + "</span>";
+      p = b;
+    }
+    html += esc(s.slice(p, to)).replace(/\n/g,"<br>");
+    return html;
+  }
+  let out = "", pos = 0;
+  for (const k of keeps){
+    const start = Math.max(k.a, pos);
+    out += emitRange(pos, start);
+    out += '<span class="blank-keep">' + emitRange(start, k.blankAt) +
+           '<span class="blank" aria-label="填空"></span></span>';
+    pos = k.b;
+  }
+  out += emitRange(pos, s.length);
+  return out;
+}
 function findPackedRun(line){
   const hits = [];
   const re = /[(（]\s*(\d+)\s*[.．]?\s*[)）]/g;
@@ -616,33 +683,139 @@ function viewpointSegments(stem){
 }
 
 function stemHtml(stem){
-  return viewpointSegments(stem).map(seg => {
+  const segs = viewpointSegments(stem);
+  const sents = splitChineseSentences(stem);
+  const useQsent = sents.length >= 3 && stemListLineCount(stem) < 2;
+
+  function vpointsHtml(items){
+    return '<div class="vpoints">' + items.map(it => '<p class="vp">' + formatStemText(it) + "</p>").join("") + "</div>";
+  }
+
+  if (!useQsent){
+    return segs.map(seg => {
+      if (seg.type === "vpoints") return vpointsHtml(seg.items);
+      return formatStemText(seg.text);
+    }).join("");
+  }
+
+  const chunks = [];
+  for (const seg of segs){
     if (seg.type === "vpoints"){
-      return '<div class="vpoints">' + seg.items.map(it => '<p class="vp">' + formatStemText(it) + "</p>").join("") + "</div>";
+      chunks.push({type:"html", html: vpointsHtml(seg.items)});
+      continue;
     }
-    return formatStemText(seg.text);
+    const parts = splitChineseSentences(seg.text);
+    if (!parts.length){
+      if (String(seg.text).trim()) chunks.push({type:"qsent", text: String(seg.text)});
+      continue;
+    }
+    for (const p of parts){
+      chunks.push({type:"qsent", text: p.replace(/^\n+|\n+$/g, "")});
+    }
+  }
+  let lastQi = -1;
+  chunks.forEach((c,i)=>{ if (c.type === "qsent") lastQi = i; });
+  return chunks.map((c,i) => {
+    if (c.type === "html") return c.html;
+    const ask = (i === lastQi && isAskSentence(c.text)) ? " ask" : "";
+    return '<p class="qsent' + ask + '">' + formatStemText(c.text) + "</p>";
   }).join("");
 }
 
-/* Break 題解 at 選項A/B/C/D (and 选项), avoiding acronyms such as BLP/DOI/ACL. Keep existing newlines. */
-function formatExpl(text){
-  const s = String(text);
-  const re = /(?:選項|选项)\s*[A-D](?![A-Za-z0-9])/g;
-  const parts = [];
-  let pos = 0, m;
-  while ((m = re.exec(s))){
-    if (m.index === 0 || m.index === pos) continue;
-    const between = s.slice(pos, m.index);
-    if (!between.trim()){ continue; }
-    parts.push(between);
-    pos = m.index;
+/* Collapse wrap-residue newlines; keep true paragraph breaks and 選項 markers. */
+function collapseWrapNewlines(text){
+  const lines = String(text).split("\n");
+  if (lines.length <= 1) return String(text);
+  const paras = [];
+  let buf = lines[0];
+  const flush = ()=>{ if (buf !== ""){ paras.push(buf); buf = ""; } };
+  const prevEnded = ()=>{
+    const t = buf.replace(/\s+$/g, "");
+    if (!t) return true;
+    if (/[：:]$/.test(t)) return true;
+    if (/[。！？][」』”’）\)】》〉]*$/.test(t)) return true;
+    return false;
+  };
+  const nextIsOpt = (line)=>{
+    const u = line.replace(/^\s+/g, "");
+    return /^(?:選項|选项)\s*[A-D](?![A-Za-z0-9])/.test(u);
+  };
+  for (let i = 1; i < lines.length; i++){
+    const line = lines[i];
+    if (line === "" && prevEnded()){
+      flush();
+      continue;
+    }
+    if (prevEnded() || nextIsOpt(line)){
+      flush();
+      buf = line;
+    } else {
+      buf += line.replace(/^\s+/g, "");
+    }
   }
-  parts.push(s.slice(pos));
-  return parts.map(p => p.replace(/^\s+|\s+$/g,"")).filter(Boolean)
-    .map(p => `<p class="exp">${esc(p).replace(/\n/g,"<br>")}</p>`).join("");
+  flush();
+  return paras.join("\n");
 }
 
-function explHtml(id){ return formatExpl(expl(id)); }
+function splitExplUnits(text){
+  const ENDERS = new Set(["。","！","？","；",";"]);
+  const CLOSERS = new Set(["」","』","”","’","）",")","】","》","〉"]);
+  const s = String(text);
+  const parts = [];
+  let buf = "";
+  for (let i = 0; i < s.length; ){
+    buf += s[i];
+    if (ENDERS.has(s[i])){
+      let j = i + 1;
+      while (j < s.length && ENDERS.has(s[j])){ buf += s[j]; j++; }
+      while (j < s.length && CLOSERS.has(s[j])){ buf += s[j]; j++; }
+      parts.push(buf);
+      buf = "";
+      i = j;
+      continue;
+    }
+    i++;
+  }
+  if (buf) parts.push(buf);
+  return parts.map(p => p.replace(/^\s+|\s+$/g, "")).filter(Boolean);
+}
+
+/* Break 題解 at 選項A/B/C/D (and 选项), avoiding acronyms such as BLP/DOI/ACL.
+   Also collapse wrap-residue newlines, then split on 。！？； into .exp blocks. */
+function formatExpl(text){
+  const collapsed = collapseWrapNewlines(text);
+  const re = /(?:選項|选项)\s*[A-D](?![A-Za-z0-9])/g;
+  const optionParts = [];
+  let pos = 0, m;
+  while ((m = re.exec(collapsed))){
+    if (m.index === 0 || m.index === pos) continue;
+    const between = collapsed.slice(pos, m.index);
+    if (!between.trim()){ continue; }
+    optionParts.push(between);
+    pos = m.index;
+  }
+  optionParts.push(collapsed.slice(pos));
+
+  const units = [];
+  for (const part of optionParts){
+    const trimmed = part.replace(/^\s+|\s+$/g, "");
+    if (!trimmed) continue;
+    for (const para of trimmed.split("\n")){
+      const p = para.replace(/^\s+|\s+$/g, "");
+      if (!p) continue;
+      for (const u of splitExplUnits(p)) units.push(u);
+    }
+  }
+  return units.map(p => `<p class="exp">${esc(p)}</p>`).join("");
+}
+
+function explHtml(id){
+  const raw = expl(id);
+  const chars = String(raw).replace(/\s+/g, "").length;
+  const body = formatExpl(raw);
+  if (chars >= 200) return '<div class="ex-long">' + body + "</div>";
+  return body;
+}
 
 const BANK_NAMES = {
   q545:"545 題庫", real:"CISP 真題", sets500:"500 套重點題",

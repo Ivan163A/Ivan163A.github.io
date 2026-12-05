@@ -88,6 +88,7 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom
 .pill{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
 .pill.grey{background:var(--line);color:var(--sub)}
 .qstem{font-size:calc(19.5px * var(--fs-scale));font-weight:600;line-height:1.75;margin:0 0 20px;white-space:pre-line}
+.qstem .neg{color:var(--bad);font-weight:800}
 .opts{display:flex;flex-direction:column;gap:10px}
 .opt{
   display:flex;gap:13px;align-items:flex-start;text-align:left;width:100%;
@@ -449,6 +450,79 @@ function toast(msg){
 }
 const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+/* Highlight exception/negation cues in the question stem only (render-time). Longer phrases first. */
+const NEG_PHRASES = [
+  "沒有直接幫助的是","没有直接帮助的是","沒有直接幫助","没有直接帮助",
+  "描述的錯誤是","描述的错误是",
+  "錯誤的理解是","错误的理解是","錯誤的理解","错误的理解",
+  "錯誤的選項是","错误的选项是","錯誤的選項","错误的选项","错误的選項",
+  "錯誤理解是","错误理解是",
+  "不正確的是","不正确的是","不正確的","不正确的","不正確","不正确",
+  "不準確的是","不准确的是","不準確的","不准确的","不準確","不准确",
+  "不合理的是","不合理的","不合理",
+  "不對的是","不对的是",
+  "錯誤的是","错误的是",
+  "是錯誤的","是错误的",
+  "是錯誤","是错误",
+  "不應屬於","不应属于","不應屬于","不应屬於",
+  "不應該","不应该",
+  "不應被","不应被",
+  "不能被授權","不能被授权","不能實現","不能实现","不能提供","不能解決","不能解决","不能有效",
+  "不會出現","不会出现","不會在","不会在",
+  "不需要重點考慮","不需要重点考虑","不需要考慮","不需要考虑","不需要做",
+  "沒有體現","没有体现","沒有使用","没有使用",
+  "不在考慮範圍","不在考虑范围","不在其中",
+  "不推薦使用","不推荐使用","不推薦","不推荐",
+  "不支持","不好的","不符合","不利於","不利于","不可取","不恰當","不恰当",
+  "不必須","不必须",
+  "不屬於","不属于","不屬于",
+  "不包含","不包括",
+  "並非","并非","除外","無關","无关","不由",
+  "不應","不应","不對","不对","不是"
+].slice().sort((a,b)=> b.length - a.length || (a<b?-1:a>b?1:0));
+
+function findNegRanges(s){
+  const ranges = [];
+  const n = s.length;
+  let i = 0;
+  while (i < n){
+    let hit = false;
+    for (const p of NEG_PHRASES){
+      if (!s.startsWith(p, i)) continue;
+      if (p === "不是" && i > 0 && "這並它这并".includes(s[i-1])) continue;
+      ranges.push([i, i+p.length]);
+      i += p.length;
+      hit = true;
+      break;
+    }
+    if (hit) continue;
+    if (s.startsWith("除了", i) && (i === 0 || !"刪清拆排消".includes(s[i-1])) && /^除了[：:？?]?\s*$/.test(s.slice(i))){
+      ranges.push([i, i+2]);
+      i += 2;
+      continue;
+    }
+    if ((s.startsWith("不具備", i) || s.startsWith("不具备", i)) && "“「\"'‘".includes(s[i+3]||"")){
+      ranges.push([i, i+3]);
+      i += 3;
+      continue;
+    }
+    i++;
+  }
+  return ranges;
+}
+
+function stemHtml(stem){
+  const s = String(stem);
+  const ranges = findNegRanges(s);
+  let out = "", pos = 0;
+  for (const [a,b] of ranges){
+    out += esc(s.slice(pos,a)).replace(/\n/g,"<br>");
+    out += '<span class="neg">' + esc(s.slice(a,b)).replace(/\n/g,"<br>") + "</span>";
+    pos = b;
+  }
+  return out + esc(s.slice(pos)).replace(/\n/g,"<br>");
+}
+
 const BANK_NAMES = {
   q545:"545 題庫", real:"CISP 真題", sets500:"500 套重點題",
   ciseA:"CISE 練習 A 卷", cisoB:"CISO 練習 B 卷",
@@ -778,7 +852,7 @@ function renderQ(){
       ${S.wrong[q.id]>0?`<span class="pill grey">錯過 ${S.wrong[q.id]} 次</span>`:""}
       ${S.mem[q.id]==="k"?`<span class="pill grey">背題：會</span>`:""}
     </div>
-    <p class="qstem">${esc(q.stem).replace(/\n/g, "<br>")}</p>
+    <p class="qstem">${stemHtml(q.stem)}</p>
     ${Q_IMAGES[q.id] ? `<div style="text-align:center;margin:16px 0"><img src="${Q_IMAGES[q.id]}" alt="題目示意圖" style="max-width:100%;border-radius:12px;border:1px solid var(--line)"></div>` : ""}
     <div class="opts">${optsHtml}</div>
     ${verdict}

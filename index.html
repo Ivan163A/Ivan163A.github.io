@@ -228,6 +228,32 @@ body.has-sticky-next .toast{bottom:calc(72px + env(safe-area-inset-bottom, 0px))
 }
 .range-toggle .muted{font-weight:500;font-size:13.5px;color:var(--sub)}
 .range-card #rangeBody{margin-top:16px}
+/* ---- quiz top chrome collapse ---- */
+.top-panel{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:1;min-width:0}
+.top-slim{display:none;align-items:center;gap:10px;flex:1;min-width:0}
+.top-slim-prog{
+  font-size:13.5px;font-weight:600;color:var(--sub);
+  font-variant-numeric:tabular-nums;letter-spacing:.2px;
+}
+.chrome-toggle{
+  padding:8px 10px;min-width:44px;min-height:44px;
+  display:none;align-items:center;justify-content:center;
+  flex:none;
+}
+.chrome-toggle .chrome-chevron{
+  width:22px;height:22px;display:block;transition:transform .15s ease;
+}
+body.quiz-chrome-on .chrome-toggle{display:inline-flex}
+body.quiz-chrome-on .chrome-toggle.hidden{display:inline-flex}
+body.quiz-chrome-collapsed .top-panel{display:none}
+body.quiz-chrome-collapsed .top-slim{display:flex}
+body.quiz-chrome-collapsed .bar{display:none}
+body.quiz-chrome-collapsed header.top{margin-bottom:10px;gap:8px}
+body.quiz-chrome-expanded .chrome-toggle .chrome-chevron{transform:rotate(180deg)}
+/* collapsed: chevron points down (= expand); expanded: rotated up (= collapse) */
+body.quiz-chrome-on header.top{flex-wrap:nowrap}
+body.quiz-chrome-on .top-panel{flex-wrap:wrap}
+
 /* 允許選取與複製 */
 body, p, span, div, li, td, th, .qstem, .opt { 
   -webkit-user-select: text !important; 
@@ -250,17 +276,28 @@ try{
 </head>
 <body>
 <div class="wrap">
-<header class="top">
-  <div class="brand">CISP 模擬考試系統<small>題庫自動整合 · 答題即時出答案和題解</small></div>
-  <div class="spacer"></div>
-  <div class="fsctl" title="調整字號">
-    <button type="button" class="btn ghost" id="fsDec" title="縮小字號 [−]" aria-label="縮小字號">A−</button>
-    <button type="button" id="fsLabel" title="還原為 100%">100%</button>
-    <button type="button" class="btn ghost" id="fsInc" title="放大字號 [+]" aria-label="放大字號">A+</button>
+<header class="top" id="topChrome">
+  <button type="button" class="btn ghost chrome-toggle hidden" id="chromeToggle"
+          aria-expanded="false" aria-controls="topPanel" title="展開上方欄" aria-label="展開上方欄">
+    <svg class="chrome-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <div class="top-panel" id="topPanel">
+    <div class="brand">CISP 模擬考試系統<small>題庫自動整合 · 答題即時出答案和題解</small></div>
+    <div class="spacer"></div>
+    <div class="fsctl" title="調整字號">
+      <button type="button" class="btn ghost" id="fsDec" title="縮小字號 [−]" aria-label="縮小字號">A−</button>
+      <button type="button" id="fsLabel" title="還原為 100%">100%</button>
+      <button type="button" class="btn ghost" id="fsInc" title="放大字號 [+]" aria-label="放大字號">A+</button>
+    </div>
+    <button class="btn ghost" id="helpBtn" title="鍵盤快捷鍵 [?]">快捷鍵</button>
+    <button class="btn ghost" id="themeBtn" title="切換明/暗主題">主題</button>
+    <button class="btn ghost hidden" id="homeBtn">返回主頁</button>
   </div>
-  <button class="btn ghost" id="helpBtn" title="鍵盤快捷鍵 [?]">快捷鍵</button>
-  <button class="btn ghost" id="themeBtn" title="切換明/暗主題">主題</button>
-  <button class="btn ghost hidden" id="homeBtn">返回主頁</button>
+  <div class="top-slim hidden" id="topSlim" aria-hidden="true">
+    <span class="top-slim-prog" id="topSlimProg"></span>
+  </div>
 </header>
 <div id="view"></div>
 </div>
@@ -444,6 +481,51 @@ function expl(id){ return EXPL[id] || "（此題暫無題解）"; }
 const view = document.getElementById("view");
 const homeBtn = document.getElementById("homeBtn");
 homeBtn.onclick = ()=> renderSetup();
+
+/* Quiz top chrome: collapsed by default on entering 背題/測試; not persisted */
+let quizChromeOn = false;
+let headerExpanded = false;
+function quizProgressText(){
+  if (!Q || Q.over) return "";
+  const isMem = Q.mode === "mem";
+  const total = Q.queue.length;
+  const label = isMem ? "背題" : "測試";
+  const score = isMem ? ("會 "+Q.score) : ("對 "+Q.score+" / 已做 "+Q.done);
+  return label+" "+(Q.i+1)+"/"+total+" · "+score;
+}
+function syncQuizChrome(){
+  const toggle = document.getElementById("chromeToggle");
+  const slim = document.getElementById("topSlim");
+  const prog = document.getElementById("topSlimProg");
+  const active = !!(quizChromeOn && Q && !Q.over);
+  const collapsed = active && !headerExpanded;
+  document.body.classList.toggle("quiz-chrome-on", active);
+  document.body.classList.toggle("quiz-chrome-collapsed", collapsed);
+  document.body.classList.toggle("quiz-chrome-expanded", active && headerExpanded);
+  if (toggle){
+    toggle.classList.toggle("hidden", !active);
+    toggle.setAttribute("aria-expanded", (active && headerExpanded) ? "true" : "false");
+    const label = (active && headerExpanded) ? "收納上方欄" : "展開上方欄";
+    toggle.title = label;
+    toggle.setAttribute("aria-label", label);
+  }
+  if (slim){
+    slim.classList.toggle("hidden", !collapsed);
+    slim.setAttribute("aria-hidden", collapsed ? "false" : "true");
+  }
+  if (prog) prog.textContent = collapsed ? quizProgressText() : "";
+}
+function setQuizChrome(on, resetCollapse){
+  quizChromeOn = !!on;
+  if (!on || resetCollapse) headerExpanded = false;
+  syncQuizChrome();
+}
+function toggleQuizChrome(){
+  if (!quizChromeOn || !Q || Q.over) return;
+  headerExpanded = !headerExpanded;
+  syncQuizChrome();
+}
+document.getElementById("chromeToggle").onclick = toggleQuizChrome;
 function toggleTheme(){
   const d = document.documentElement.dataset.theme === "dark";
   document.documentElement.dataset.theme = d ? "" : "dark";
@@ -886,6 +968,7 @@ let rangeOpen = false;
 function renderSetup(){
   dismissQuizChrome();
   Q = null;
+  setQuizChrome(false);
   homeBtn.classList.add("hidden");
   const banks = {all:BANK.length};
   BANK.forEach(q=> new Set(q.sources.map(s=> s.bank)).forEach(b=> banks[b]=(banks[b]||0)+1));
@@ -1053,6 +1136,7 @@ function startQuiz(mode){
   Q = { mode, list:queue, i, order:queue.map(q=>q.id), answered:false, picked:-1,
         score:0, done:0, queue:queue.slice(), sig, memOnly };
   homeBtn.classList.remove("hidden");
+  setQuizChrome(true, true);
   renderQ();
   if (resumed) toast("已回到上次背題位置");
 }
@@ -1225,6 +1309,7 @@ function renderQ(){
     if (!Q.sheetDismissed) openResultSheet();
     else syncStickyNext();
   }
+  syncQuizChrome();
 }
 
 function jump(){
@@ -1287,6 +1372,7 @@ function rate(know){
 function finish(){
   Q.over = true;
   dismissQuizChrome();
+  setQuizChrome(false);
   homeBtn.classList.remove("hidden");
   const total = Q.done;
   const pct = total ? Math.round(Q.score/total*100) : 0;

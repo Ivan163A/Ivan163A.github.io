@@ -469,6 +469,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&
 const NEG_PHRASES = [
   "沒有直接幫助的是","没有直接帮助的是","沒有直接幫助","没有直接帮助",
   "描述的錯誤是","描述的错误是",
+  "所述論點中錯誤的是","所述论点中错误的是","所述論點中錯誤的","所述论点中错误的",
+  "所述觀點中錯誤的是","所述观点中错误的是","所述觀點中錯誤的","所述观点中错误的",
+  "論點中錯誤的是","论点中错误的是","論點中錯誤的","论点中错误的",
+  "觀點中錯誤的是","观点中错误的是","觀點中錯誤的","观点中错误的",
   "錯誤的理解是","错误的理解是","錯誤的理解","错误的理解",
   "錯誤的選項是","错误的选项是","錯誤的選項","错误的选项","错误的選項",
   "錯誤理解是","错误理解是",
@@ -625,21 +629,38 @@ function formatStemText(s){
   return out;
 }
 function findPackedRun(line){
-  const hits = [];
-  const re = /[(（]\s*(\d+)\s*[.．]?\s*[)）]/g;
-  let m;
-  while ((m = re.exec(line))) hits.push({n:Number(m[1]), index:m.index, end:m.index+m[0].length, text:m[0]});
-  let best = null;
-  for (let i = 0; i < hits.length; i++){
-    if (hits[i].n !== 1) continue;
-    let j = i, expect = 1;
-    while (j < hits.length && hits[j].n === expect){ j++; expect++; }
-    if (j - i >= 2){
-      const run = {start:hits[i].index, hits:hits.slice(i,j)};
-      if (!best || run.hits.length > best.hits.length) best = run;
+  function bestSequential(hits){
+    let best = null;
+    for (let i = 0; i < hits.length; i++){
+      if (hits[i].n !== 1) continue;
+      let j = i, expect = 1;
+      while (j < hits.length && hits[j].n === expect){ j++; expect++; }
+      if (j - i >= 2){
+        const run = {start:hits[i].index, hits:hits.slice(i, j)};
+        if (!best || run.hits.length > best.hits.length) best = run;
+      }
     }
+    return best;
   }
-  return best;
+  const parenHits = [];
+  const reParen = /[(（]\s*(\d+)\s*[.．]?\s*[)）]/g;
+  let m;
+  while ((m = reParen.exec(line))) parenHits.push({n:Number(m[1]), index:m.index, end:m.index+m[0].length, text:m[0]});
+  const parenBest = bestSequential(parenHits);
+  if (parenBest) return parenBest;
+
+  /* Unparenthesized 1. / 1． / 1、 — skip IP/version fragments like 202.101.1.1 */
+  const dotHits = [];
+  const reDot = /(?<![\d(（])(?<!\d\.)(\d+)\s*([.．、])(?!\d)/g;
+  while ((m = reDot.exec(line))) dotHits.push({n:Number(m[1]), index:m.index, end:m.index+m[0].length, text:m[0]});
+  const dotBest = bestSequential(dotHits);
+  if (dotBest) return dotBest;
+
+  /* 1）2） or 1) 2) without an opening paren */
+  const fwHits = [];
+  const reFw = /(?<![\d(（])(\d+)\s*[）)]/g;
+  while ((m = reFw.exec(line))) fwHits.push({n:Number(m[1]), index:m.index, end:m.index+m[0].length, text:m[0]});
+  return bestSequential(fwHits);
 }
 
 function peelViewpointTrailer(lastItem, leadIn){
@@ -676,7 +697,15 @@ function viewpointSegments(stem){
     if (lead) buf.push(lead);
     flush();
     segs.push({type:"vpoints", items: items.map(t => t.replace(/[；;，,、]+\s*$/, "").trimEnd())});
-    if (trailer) buf.push(trailer);
+    if (trailer){
+      flush();
+      const t = trailer.replace(/^\s+/, "");
+      /* Promote 請問/下列-style ask trailers; keep 在…中 peel residue (leading 中，) as plain text. */
+      if (/^中[，,。；;？?]/.test(t)) buf.push(trailer);
+      else if (/請問/.test(trailer) || /^(?:下列|這些|以下|可以)/.test(t) || isAskSentence(trailer))
+        segs.push({type:"ask", text: trailer});
+      else buf.push(trailer);
+    }
   }
   flush();
   return segs;
@@ -690,10 +719,14 @@ function stemHtml(stem){
   function vpointsHtml(items){
     return '<div class="vpoints">' + items.map(it => '<p class="vp">' + formatStemText(it) + "</p>").join("") + "</div>";
   }
+  function askHtml(text){
+    return '<p class="qsent ask">' + formatStemText(text) + "</p>";
+  }
 
   if (!useQsent){
     return segs.map(seg => {
       if (seg.type === "vpoints") return vpointsHtml(seg.items);
+      if (seg.type === "ask") return askHtml(seg.text);
       return formatStemText(seg.text);
     }).join("");
   }
@@ -702,6 +735,10 @@ function stemHtml(stem){
   for (const seg of segs){
     if (seg.type === "vpoints"){
       chunks.push({type:"html", html: vpointsHtml(seg.items)});
+      continue;
+    }
+    if (seg.type === "ask"){
+      chunks.push({type:"html", html: askHtml(seg.text)});
       continue;
     }
     const parts = splitChineseSentences(seg.text);

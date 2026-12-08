@@ -380,6 +380,164 @@ body.chrome-fold-on .top-panel,
 body.quiz-chrome-on .top-panel{flex-wrap:wrap}
 .top-slim .skin-dots{margin-left:auto}
 
+/* ---- chiikawa skin ---- */
+html[data-skin="chiikawa"]{
+  --bg:#fff4f7; --card:#fffafb; --ink:#4a3a3f; --sub:#8f7480;
+  --line:#f3d6df; --accent:#e0628a; --accent-soft:#ffe6ee;
+  --shadow:0 1px 2px rgba(120,60,80,.04),0 14px 36px -12px rgba(180,80,110,.16);
+  --radius:22px;
+}
+html[data-theme="dark"][data-skin="chiikawa"]{
+  --bg:#1b1317; --card:#261b21; --ink:#f7e7ed; --sub:#c3a3ae;
+  --line:#3f2c35; --accent:#f49ab4; --accent-soft:#3a2530;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -14px rgba(0,0,0,.6);
+}
+html[data-skin="chiikawa"] body{
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -10%, rgba(255,200,220,.45), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(255,230,200,.4), transparent 50%),
+    var(--bg);
+}
+html[data-theme="dark"][data-skin="chiikawa"] body{
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -10%, rgba(160,70,100,.22), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(140,90,60,.14), transparent 50%),
+    var(--bg);
+}
+html[data-skin="chiikawa"] .btn,
+html[data-skin="chiikawa"] .chip,
+html[data-skin="chiikawa"] .pill,
+html[data-skin="chiikawa"] .opt,
+html[data-skin="chiikawa"] .opt .k{border-radius:999px}
+html[data-skin="chiikawa"] .btn.primary{
+  background:linear-gradient(135deg,#f38aaa,#e0628a);border-color:transparent;color:#fff;
+  box-shadow:0 8px 18px -8px rgba(224,98,138,.6);
+}
+html[data-theme="dark"][data-skin="chiikawa"] .btn.primary,
+html[data-theme="dark"][data-skin="chiikawa"] .chip.on,
+html[data-theme="dark"][data-skin="chiikawa"] .opt.sel .k{color:#2a121b}
+.skin-dot.chiikawa{background:linear-gradient(145deg,#ffe8f0 0%,#f9a8c0 45%,#ef7a9a 100%)}
+
+/* chiikawa decorations: hidden unless chiikawa skin */
+.chiikawa-floaters,.chiikawa-credit,.chiikawa-brand-mascot,.chiikawa-mascot-strip,.chiikawa-corner-art{display:none}
+.brand-row{display:contents}
+html[data-skin="chiikawa"] .brand-row{display:flex;align-items:center;gap:10px;min-width:0}
+html[data-skin="chiikawa"] .chiikawa-brand-mascot{
+  display:block;flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;
+  border:2px solid #fff;box-shadow:0 2px 8px rgba(180,80,110,.2);
+}
+html[data-theme="dark"][data-skin="chiikawa"] .chiikawa-brand-mascot{border-color:rgba(255,255,255,.35)}
+html[data-skin="chiikawa"] .chiikawa-floaters{display:block;position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.wrap{position:relative;z-index:1}
+.chiikawa-floater{
+  position:absolute;width:88px;height:88px;border-radius:50%;object-fit:cover;
+  box-shadow:0 8px 24px rgba(180,80,110,.18);border:3px solid #fff;opacity:.55;
+}
+html[data-theme="dark"] .chiikawa-floater{border-color:rgba(255,255,255,.3);opacity:.34}
+.chiikawa-floater.a{left:14px;top:84px;transform:rotate(-8deg)}
+.chiikawa-floater.b{right:18px;top:140px;width:76px;height:76px;transform:rotate(10deg)}
+.chiikawa-floater.c{left:28px;bottom:48px;width:70px;height:70px;transform:rotate(6deg)}
+.chiikawa-floater.d{right:26px;bottom:96px;width:82px;height:82px;transform:rotate(-12deg)}
+@media (max-width:1120px){
+  .chiikawa-floater{opacity:.36}
+  html[data-theme="dark"] .chiikawa-floater{opacity:.26}
+}
+@media (max-width:900px){
+  .chiikawa-floater{width:56px;height:56px;opacity:.24;border-width:2px}
+  .chiikawa-floater.b,.chiikawa-floater.d{width:52px;height:52px}
+  .chiikawa-floater.c{width:48px;height:48px}
+  .chiikawa-floater.a{left:-16px;top:auto;bottom:170px}
+  .chiikawa-floater.b{right:-16px;top:auto;bottom:250px}
+  .chiikawa-floater.c{left:-14px;bottom:64px}
+  .chiikawa-floater.d{right:-14px;bottom:130px}
+  html[data-theme="dark"] .chiikawa-floater{opacity:.18}
+}
+html[data-skin="chiikawa"] .chiikawa-mascot-strip{
+  display:flex;gap:12px;align-items:center;justify-content:center;margin-top:14px;
+  padding:14px 10px;border:1px dashed var(--line);border-radius:var(--radius);background:var(--card);
+}
+.chiikawa-mascot-strip img{
+  width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #fff;
+  box-shadow:0 3px 10px rgba(180,80,110,.15);
+}
+html[data-theme="dark"] .chiikawa-mascot-strip img{border-color:rgba(255,255,255,.3)}
+html[data-skin="chiikawa"] .chiikawa-quiz-card{position:relative;overflow:hidden}
+html[data-skin="chiikawa"] .chiikawa-corner-art{
+  display:block;position:absolute;right:10px;top:10px;width:72px;height:auto;
+  border-radius:8px;opacity:.92;pointer-events:none;
+  filter:drop-shadow(0 4px 10px rgba(180,80,110,.2));
+}
+html[data-theme="dark"][data-skin="chiikawa"] .chiikawa-corner-art{opacity:.82}
+html[data-skin="chiikawa"] .chiikawa-quiz-card .qhead,
+html[data-skin="chiikawa"] .chiikawa-quiz-card .qstem{padding-right:84px}
+@media (max-width:520px){
+  html[data-skin="chiikawa"] .chiikawa-corner-art{width:56px;right:8px;top:8px}
+  html[data-skin="chiikawa"] .chiikawa-quiz-card .qhead,
+  html[data-skin="chiikawa"] .chiikawa-quiz-card .qstem{padding-right:64px}
+}
+html[data-skin="chiikawa"] .chiikawa-credit{
+  display:block;position:fixed;right:12px;z-index:25;pointer-events:none;
+  bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+  font-size:11.5px;font-weight:600;letter-spacing:.3px;line-height:1;
+  padding:5px 10px;border-radius:999px;
+  color:rgba(150,70,95,.8);background:rgba(255,250,251,.75);
+  border:1px solid rgba(243,214,223,.85);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
+html[data-theme="dark"][data-skin="chiikawa"] .chiikawa-credit{
+  color:rgba(247,200,215,.82);background:rgba(38,27,33,.75);border-color:rgba(90,60,72,.85);
+}
+body.has-sticky-next .chiikawa-credit{bottom:calc(76px + env(safe-area-inset-bottom, 0px))}
+
+/* chiikawa cafe-style card frames + corner sticker */
+html[data-skin="chiikawa"] .card{
+  position:relative;
+  border:3px solid #f4b3c6;
+  border-radius:28px;
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    inset 0 0 0 4px #fbe1e9,
+    0 0 0 2px #fde8ee,
+    0 14px 32px -16px rgba(190,90,120,.30);
+}
+html[data-theme="dark"][data-skin="chiikawa"] .card{
+  border-color:#8a5266;
+  box-shadow:
+    inset 0 0 0 3px rgba(255,225,234,.07),
+    inset 0 0 0 4px rgba(244,154,180,.28),
+    0 0 0 2px rgba(244,154,180,.14),
+    0 16px 36px -16px rgba(0,0,0,.65);
+}
+html[data-skin="chiikawa"] .card::after{
+  content:"";position:absolute;top:-16px;right:22px;width:36px;height:36px;
+  background:url("images/chiikawa/sticker-plush.png") center/contain no-repeat;
+  pointer-events:none;z-index:2;
+  filter:drop-shadow(0 2px 4px rgba(180,80,110,.22));
+}
+html[data-skin="chiikawa"] .chiikawa-quiz-card::after,
+html[data-skin="chiikawa"] .helpcard::after{display:none}
+html[data-skin="chiikawa"] .modes{margin-top:22px}
+@media (max-width:520px){
+  html[data-skin="chiikawa"] .card::after{width:30px;height:30px;top:-13px;right:16px}
+}
+
+/* chiikawa custom cursor (desktop / fine pointer only), from our own plush-star asset */
+@media (pointer:fine){
+  html[data-skin="chiikawa"] body{cursor:url("images/chiikawa/cursor-plush.png") 16 2, auto}
+  html[data-skin="chiikawa"] button,
+  html[data-skin="chiikawa"] .btn,
+  html[data-skin="chiikawa"] .chip,
+  html[data-skin="chiikawa"] .opt,
+  html[data-skin="chiikawa"] .mode,
+  html[data-skin="chiikawa"] .skin-dot,
+  html[data-skin="chiikawa"] .range-toggle,
+  html[data-skin="chiikawa"] a,
+  html[data-skin="chiikawa"] summary,
+  html[data-skin="chiikawa"] [role="button"]{cursor:url("images/chiikawa/cursor-plush.png") 16 2, pointer}
+  html[data-skin="chiikawa"] button:disabled,
+  html[data-skin="chiikawa"] .opt:disabled{cursor:url("images/chiikawa/cursor-plush.png") 16 2, default}
+}
+
 
 /* 允許選取與複製 */
 body, p, span, div, li, td, th, .qstem, .opt { 
@@ -392,7 +550,7 @@ try{
   var _s=JSON.parse(localStorage.getItem("cisp_v1")||"{}");
   if(_s.theme==="dark") document.documentElement.dataset.theme="dark";
   var _skin=_s.skin;
-  document.documentElement.dataset.skin=(_skin==="ink"||_skin==="teal"||_skin==="indigo")?_skin:"indigo";
+  document.documentElement.dataset.skin=(_skin==="ink"||_skin==="teal"||_skin==="indigo"||_skin==="chiikawa")?_skin:"indigo";
   var _f=Number(_s.fontScale);
   if(_f>0) document.documentElement.style.setProperty("--fs-scale", String(Math.max(0.1, Math.round(_f*10)/10)));
 }catch(e){ document.documentElement.dataset.skin="indigo"; }
@@ -404,6 +562,13 @@ try{
 </script>
 </head>
 <body>
+<div class="chiikawa-floaters" aria-hidden="true">
+  <img class="chiikawa-floater a" src="images/chiikawa/plush-star.png" alt="" decoding="async">
+  <img class="chiikawa-floater b" src="images/chiikawa/plush-fish.png" alt="" decoding="async">
+  <img class="chiikawa-floater c" src="images/chiikawa/plush-blue-ears.png" alt="" decoding="async">
+  <img class="chiikawa-floater d" src="images/chiikawa/plush-brown-ribbon.png" alt="" decoding="async">
+</div>
+<div class="chiikawa-credit" aria-hidden="true">Credit by (SiuMing)</div>
 <div class="wrap">
 <header class="top" id="topChrome">
   <button type="button" class="btn ghost chrome-toggle hidden" id="chromeToggle"
@@ -413,7 +578,10 @@ try{
     </svg>
   </button>
   <div class="top-panel" id="topPanel">
+    <div class="brand-row">
+    <img class="chiikawa-brand-mascot" src="images/chiikawa/plush-star.png" alt="" aria-hidden="true" decoding="async">
     <div class="brand">CISP 模擬考試系統<small>題庫自動整合 · 答題即時出答案和題解</small></div>
+    </div>
     <div class="spacer"></div>
     <div class="fsctl" title="調整字號">
       <button type="button" class="btn ghost" id="fsDec" title="縮小字號 [−]" aria-label="縮小字號">A−</button>
@@ -434,6 +602,7 @@ try{
       <button type="button" class="skin-dot indigo" data-skin="indigo" title="藍色" aria-label="藍色外觀"></button>
       <button type="button" class="skin-dot ink" data-skin="ink" title="墨紙" aria-label="墨紙外觀"></button>
       <button type="button" class="skin-dot teal" data-skin="teal" title="青綠" aria-label="青綠外觀"></button>
+      <button type="button" class="skin-dot chiikawa" data-skin="chiikawa" title="Chiikawa" aria-label="Chiikawa 外觀"></button>
     </div>
     <button type="button" class="kbd-btn theme-btn" id="themeBtn" title="切換明/暗主題" aria-label="切換明暗主題">
       <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -453,6 +622,7 @@ try{
       <button type="button" class="skin-dot indigo" data-skin="indigo" title="藍色" aria-label="藍色外觀"></button>
       <button type="button" class="skin-dot ink" data-skin="ink" title="墨紙" aria-label="墨紙外觀"></button>
       <button type="button" class="skin-dot teal" data-skin="teal" title="青綠" aria-label="青綠外觀"></button>
+      <button type="button" class="skin-dot chiikawa" data-skin="chiikawa" title="Chiikawa" aria-label="Chiikawa 外觀"></button>
     </div>
     <button type="button" class="kbd-btn theme-btn" id="themeBtnSlim" title="切換明/暗主題" aria-label="切換明暗主題">
       <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -727,7 +897,7 @@ function toggleTheme(){
   S.theme = document.documentElement.dataset.theme; save();
   syncThemeBtn();
 }
-const SKINS = ["indigo","ink","teal"];
+const SKINS = ["indigo","ink","teal","chiikawa"];
 function normalizeSkin(s){ return SKINS.indexOf(s) >= 0 ? s : "indigo"; }
 function applySkin(skin, persist){
   skin = normalizeSkin(skin);
@@ -1287,6 +1457,13 @@ function renderSetup(){
       </div>
       <p class="note">進度預設只存在本瀏覽器。建議連接進度文件，以免換瀏覽器或清除數據後丟失。</p>
     </div>
+  </div>
+
+  <div class="chiikawa-mascot-strip" aria-hidden="true">
+    <img src="images/chiikawa/plush-star.png" alt="" decoding="async">
+    <img src="images/chiikawa/plush-blue-ears.png" alt="" decoding="async">
+    <img src="images/chiikawa/plush-fish.png" alt="" decoding="async">
+    <img src="images/chiikawa/plush-brown-ribbon.png" alt="" decoding="async">
   </div>`;
 
   const bankOpts = [["all","全部題庫",banks.all]];
@@ -1506,7 +1683,8 @@ function renderQ(){
     <div class="prog"><i style="width:${pct}%"></i></div>
     <span class="small muted">${isMem? "會 "+Q.score : "對 "+Q.score+" / 已做 "+Q.done}</span>
   </div>
-  <div class="card">
+  <div class="card chiikawa-quiz-card">
+    <img class="chiikawa-corner-art" src="images/chiikawa/official-chiikawa.png" alt="" aria-hidden="true" decoding="async">
     <div class="qhead">
       <span class="pill" style="background:var(--accent);color:#fff">Q${q.id}</span>
       ${S.wrong[q.id]>0?`<span class="pill grey">錯過 ${S.wrong[q.id]} 次</span>`:""}

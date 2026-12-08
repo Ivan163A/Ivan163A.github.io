@@ -324,16 +324,26 @@ body.has-sticky-next .toast{bottom:calc(72px + env(safe-area-inset-bottom, 0px))
 .chrome-toggle .chrome-chevron{
   width:22px;height:22px;display:block;transition:transform .15s ease;
 }
+body.chrome-fold-on .chrome-toggle,
 body.quiz-chrome-on .chrome-toggle{display:inline-flex}
+body.chrome-fold-on .chrome-toggle.hidden,
 body.quiz-chrome-on .chrome-toggle.hidden{display:inline-flex}
+body.chrome-fold-collapsed .top-panel,
 body.quiz-chrome-collapsed .top-panel{display:none}
+body.chrome-fold-collapsed .top-slim,
 body.quiz-chrome-collapsed .top-slim{display:flex}
+body.chrome-fold-collapsed .bar,
 body.quiz-chrome-collapsed .bar{display:none}
+body.chrome-fold-collapsed header.top,
 body.quiz-chrome-collapsed header.top{margin-bottom:10px;gap:8px}
+body.chrome-fold-expanded .chrome-toggle .chrome-chevron,
 body.quiz-chrome-expanded .chrome-toggle .chrome-chevron{transform:rotate(180deg)}
-/* collapsed: chevron points down (= expand); expanded: rotated up (= collapse) */
+body.chrome-fold-on header.top,
 body.quiz-chrome-on header.top{flex-wrap:nowrap}
+body.chrome-fold-on .top-panel,
 body.quiz-chrome-on .top-panel{flex-wrap:wrap}
+.top-slim .skin-dots{margin-left:auto}
+
 
 /* 允許選取與複製 */
 body, p, span, div, li, td, th, .qstem, .opt { 
@@ -402,6 +412,21 @@ try{
   </div>
   <div class="top-slim hidden" id="topSlim" aria-hidden="true">
     <span class="top-slim-prog" id="topSlimProg"></span>
+    <div class="spacer"></div>
+    <div class="skin-dots" id="skinDotsSlim" role="group" aria-label="外觀顏色">
+      <button type="button" class="skin-dot indigo" data-skin="indigo" title="藍色" aria-label="藍色外觀"></button>
+      <button type="button" class="skin-dot ink" data-skin="ink" title="墨紙" aria-label="墨紙外觀"></button>
+      <button type="button" class="skin-dot teal" data-skin="teal" title="青綠" aria-label="青綠外觀"></button>
+    </div>
+    <button type="button" class="kbd-btn theme-btn" id="themeBtnSlim" title="切換明/暗主題" aria-label="切換明暗主題">
+      <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6l1.6-1.6M17 7l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M19.5 13.6A7.6 7.6 0 0 1 10.4 4.5 7.8 7.8 0 1 0 19.5 13.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>
+    </button>
   </div>
 </header>
 <div id="view"></div>
@@ -616,15 +641,22 @@ function quizProgressText(){
   const score = isMem ? ("會 "+Q.score) : ("對 "+Q.score+" / 已做 "+Q.done);
   return label+" "+(Q.i+1)+"/"+total+" · "+score;
 }
+function slimChromeLabel(){
+  if (Q && !Q.over) return quizProgressText();
+  return "CISP 模擬考試";
+}
 function syncQuizChrome(){
   const toggle = document.getElementById("chromeToggle");
   const slim = document.getElementById("topSlim");
   const prog = document.getElementById("topSlimProg");
-  const active = !!(quizChromeOn && Q && !Q.over);
+  const active = !!quizChromeOn;
   const collapsed = active && !headerExpanded;
   document.body.classList.toggle("quiz-chrome-on", active);
   document.body.classList.toggle("quiz-chrome-collapsed", collapsed);
   document.body.classList.toggle("quiz-chrome-expanded", active && headerExpanded);
+  document.body.classList.toggle("chrome-fold-on", active);
+  document.body.classList.toggle("chrome-fold-collapsed", collapsed);
+  document.body.classList.toggle("chrome-fold-expanded", active && headerExpanded);
   if (toggle){
     toggle.classList.toggle("hidden", !active);
     toggle.setAttribute("aria-expanded", (active && headerExpanded) ? "true" : "false");
@@ -636,15 +668,19 @@ function syncQuizChrome(){
     slim.classList.toggle("hidden", !collapsed);
     slim.setAttribute("aria-hidden", collapsed ? "false" : "true");
   }
-  if (prog) prog.textContent = collapsed ? quizProgressText() : "";
+  if (prog) prog.textContent = collapsed ? slimChromeLabel() : "";
+  syncSkinDots();
+  syncThemeBtn();
 }
-function setQuizChrome(on, resetCollapse){
+function setQuizChrome(on, resetCollapse, startExpanded){
   quizChromeOn = !!on;
-  if (!on || resetCollapse) headerExpanded = false;
+  if (!on) headerExpanded = false;
+  else if (resetCollapse) headerExpanded = false;
+  else if (startExpanded) headerExpanded = true;
   syncQuizChrome();
 }
 function toggleQuizChrome(){
-  if (!quizChromeOn || !Q || Q.over) return;
+  if (!quizChromeOn) return;
   headerExpanded = !headerExpanded;
   syncQuizChrome();
 }
@@ -665,7 +701,7 @@ function applySkin(skin, persist){
 }
 function syncSkinDots(){
   const cur = normalizeSkin(document.documentElement.dataset.skin || (S && S.skin));
-  document.querySelectorAll("#skinDots .skin-dot").forEach(b=>{
+  document.querySelectorAll("#skinDots .skin-dot, #skinDotsSlim .skin-dot").forEach(b=>{
     const on = b.dataset.skin === cur;
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -673,15 +709,24 @@ function syncSkinDots(){
 }
 function syncThemeBtn(){
   const dark = document.documentElement.dataset.theme === "dark";
-  const btn = document.getElementById("themeBtn");
-  if(!btn) return;
-  btn.title = dark ? "切換為淺色主題" : "切換為深色主題";
-  btn.setAttribute("aria-label", dark ? "切換為淺色主題" : "切換為深色主題");
+  const title = dark ? "切換為淺色主題" : "切換為深色主題";
+  ["themeBtn","themeBtnSlim"].forEach(id=>{
+    const btn = document.getElementById(id);
+    if(!btn) return;
+    btn.title = title;
+    btn.setAttribute("aria-label", title);
+  });
 }
-document.getElementById("themeBtn").onclick = toggleTheme;
-document.querySelectorAll("#skinDots .skin-dot").forEach(b=>{
-  b.onclick = ()=>{ applySkin(b.dataset.skin); };
-});
+function wireThemeAndSkin(){
+  ["themeBtn","themeBtnSlim"].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.onclick = toggleTheme;
+  });
+  document.querySelectorAll("#skinDots .skin-dot, #skinDotsSlim .skin-dot").forEach(b=>{
+    b.onclick = ()=>{ applySkin(b.dataset.skin); };
+  });
+}
+wireThemeAndSkin();
 document.getElementById("helpBtn").onclick = ()=> showHelp(true);
 if (S.theme === "dark") document.documentElement.dataset.theme = "dark";
 S.skin = normalizeSkin(S.skin);
@@ -1122,7 +1167,7 @@ let backupOpen = false;
 function renderSetup(){
   dismissQuizChrome();
   Q = null;
-  setQuizChrome(false);
+  setQuizChrome(true, false, true); /* home: foldable top bar, start expanded */
   homeBtn.classList.add("hidden");
   const banks = {all:BANK.length};
   BANK.forEach(q=> new Set(q.sources.map(s=> s.bank)).forEach(b=> banks[b]=(banks[b]||0)+1));

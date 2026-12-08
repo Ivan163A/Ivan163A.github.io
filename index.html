@@ -91,13 +91,22 @@ html[data-skin="teal"] .btn.primary{
   box-shadow:0 10px 20px -10px rgba(13,148,136,.55);
 }
 html[data-theme="dark"][data-skin="teal"] .btn.primary{color:#06201d}
-.skin-card{padding:16px 18px;margin-bottom:14px}
-.skin-card .field{margin:0}
-.chip .sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:middle;border:1px solid rgba(0,0,0,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-.chip.on .sw{border-color:rgba(255,255,255,.55)}
-.chip .sw.indigo{background:linear-gradient(135deg,#4a84f5,#2458c9)}
-.chip .sw.ink{background:linear-gradient(135deg,#f5efe3,#243b53)}
-.chip .sw.teal{background:linear-gradient(135deg,#2dd4bf,#0d9488)}
+.skin-dots{display:inline-flex;align-items:center;gap:8px;margin-right:4px}
+.skin-dot{
+  appearance:none;width:22px;height:22px;padding:0;border-radius:50%;cursor:pointer;
+  border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);
+  transition:transform .12s, box-shadow .12s, border-color .12s;
+}
+.skin-dot:hover{transform:scale(1.08)}
+.skin-dot.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--accent-soft), inset 0 0 0 1px rgba(0,0,0,.1)}
+.skin-dot.indigo{background:linear-gradient(135deg,#4a84f5,#2458c9)}
+.skin-dot.ink{background:linear-gradient(135deg,#f5efe3,#243b53)}
+.skin-dot.teal{background:linear-gradient(135deg,#2dd4bf,#0d9488)}
+html[data-theme="dark"] .skin-dot.on{border-color:#fff}
+.theme-btn svg{display:block;width:18px;height:18px}
+.theme-btn .ico-moon{display:none}
+html[data-theme="dark"] .theme-btn .ico-sun{display:none}
+html[data-theme="dark"] .theme-btn .ico-moon{display:block}
 .backup-card #backupBody{margin-top:16px}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -375,7 +384,20 @@ try{
         <rect x="6.6" y="13.1" width="10.8" height="2.2" rx=".4" fill="currentColor"></rect>
       </svg>
     </button>
-    <button class="btn ghost" id="themeBtn" title="切換明/暗主題">主題</button>
+    <div class="skin-dots" id="skinDots" role="group" aria-label="外觀顏色">
+      <button type="button" class="skin-dot indigo" data-skin="indigo" title="藍色" aria-label="藍色外觀"></button>
+      <button type="button" class="skin-dot ink" data-skin="ink" title="墨紙" aria-label="墨紙外觀"></button>
+      <button type="button" class="skin-dot teal" data-skin="teal" title="青綠" aria-label="青綠外觀"></button>
+    </div>
+    <button type="button" class="kbd-btn theme-btn" id="themeBtn" title="切換明/暗主題" aria-label="切換明暗主題">
+      <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6l1.6-1.6M17 7l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M19.5 13.6A7.6 7.6 0 0 1 10.4 4.5 7.8 7.8 0 1 0 19.5 13.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>
+    </button>
     <button class="btn ghost hidden" id="homeBtn">返回主頁</button>
   </div>
   <div class="top-slim hidden" id="topSlim" aria-hidden="true">
@@ -631,6 +653,7 @@ function toggleTheme(){
   const d = document.documentElement.dataset.theme === "dark";
   document.documentElement.dataset.theme = d ? "" : "dark";
   S.theme = document.documentElement.dataset.theme; save();
+  syncThemeBtn();
 }
 const SKINS = ["indigo","ink","teal"];
 function normalizeSkin(s){ return SKINS.indexOf(s) >= 0 ? s : "indigo"; }
@@ -638,12 +661,32 @@ function applySkin(skin, persist){
   skin = normalizeSkin(skin);
   document.documentElement.dataset.skin = skin;
   if (persist !== false && S){ S.skin = skin; save(); }
+  syncSkinDots();
+}
+function syncSkinDots(){
+  const cur = normalizeSkin(document.documentElement.dataset.skin || (S && S.skin));
+  document.querySelectorAll("#skinDots .skin-dot").forEach(b=>{
+    const on = b.dataset.skin === cur;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function syncThemeBtn(){
+  const dark = document.documentElement.dataset.theme === "dark";
+  const btn = document.getElementById("themeBtn");
+  if(!btn) return;
+  btn.title = dark ? "切換為淺色主題" : "切換為深色主題";
+  btn.setAttribute("aria-label", dark ? "切換為淺色主題" : "切換為深色主題");
 }
 document.getElementById("themeBtn").onclick = toggleTheme;
+document.querySelectorAll("#skinDots .skin-dot").forEach(b=>{
+  b.onclick = ()=>{ applySkin(b.dataset.skin); };
+});
 document.getElementById("helpBtn").onclick = ()=> showHelp(true);
 if (S.theme === "dark") document.documentElement.dataset.theme = "dark";
 S.skin = normalizeSkin(S.skin);
 applySkin(S.skin, false);
+syncThemeBtn();
 S.fontScale = clampFontScale(S.fontScale);
 applyFontScale(S.fontScale, false);
 document.getElementById("fsDec").onclick = ()=> bumpFontScale(-1);
@@ -1095,12 +1138,6 @@ function renderSetup(){
   const resume   = !!(S.study && S.study.sig===studySig(sel,"mem"));
 
   view.innerHTML = `
-  <div class="card skin-card">
-    <div class="field">
-      <label>外觀</label>
-      <div class="chips" id="selSkin"></div>
-    </div>
-  </div>
 
   <div class="modes">
     <div class="card mode" id="mTest">
@@ -1188,17 +1225,7 @@ function renderSetup(){
   chips("selOrder", [["r","隨機順序",0],["s","按題號順序",0]], sel.random?"r":"s",
         v=>{ sel.random = v==="r"; renderSetup(); });
 
-  const skin = normalizeSkin(S.skin);
-  const skinOpts = [
-    ["indigo",'<span class="sw indigo"></span>精修靛藍',0],
-    ["ink",'<span class="sw ink"></span>墨紙考卷',0],
-    ["teal",'<span class="sw teal"></span>青綠學習',0]
-  ];
-  const skinEl = document.getElementById("selSkin");
-  skinEl.innerHTML = skinOpts.map(([v,label])=>
-    `<button type="button" class="chip${v===skin?" on":""}" data-v="${esc(v)}">${label}</button>`
-  ).join("");
-  skinEl.querySelectorAll(".chip").forEach(b=> b.onclick = ()=>{ applySkin(b.dataset.v); renderSetup(); });
+  syncSkinDots();
 
   document.getElementById("sPool").textContent = poolOf(sel).length;
 
@@ -1215,8 +1242,7 @@ function renderSetup(){
     document.getElementById("rangeToggle").setAttribute("aria-expanded", rangeOpen?"true":"false");
   };
 
-  const skinLabel = skin==="ink"?"墨紙考卷":skin==="teal"?"青綠學習":"精修靛藍";
-  document.getElementById("backupSummary").textContent = storeNote() + " · 外觀 " + skinLabel;
+  document.getElementById("backupSummary").textContent = storeNote();
   document.getElementById("backupToggle").onclick = ()=>{
     backupOpen = !backupOpen;
     document.getElementById("backupBody").classList.toggle("hidden", !backupOpen);

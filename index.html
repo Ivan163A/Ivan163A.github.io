@@ -1465,7 +1465,6 @@ function renderQ(){
   const isMem = Q.mode === "mem";
   const total = Q.queue.length;
   const pct = Math.round((Q.done/total)*100);
-  const srcNames = q.sources.map(s=> bankLabel(s.bank)).join(" + ");
 
   let optsHtml = q.options.map((o,i)=>{
     const cls = [];
@@ -1510,8 +1509,6 @@ function renderQ(){
   <div class="card">
     <div class="qhead">
       <span class="pill" style="background:var(--accent);color:#fff">Q${q.id}</span>
-      <span class="pill">${esc(q.category)}</span>
-      <span class="pill grey">${esc(srcNames)}</span>
       ${S.wrong[q.id]>0?`<span class="pill grey">錯過 ${S.wrong[q.id]} 次</span>`:""}
       ${S.mem[q.id]==="k"?`<span class="pill grey">背題：會</span>`:""}
     </div>

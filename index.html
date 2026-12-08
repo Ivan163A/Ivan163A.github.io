@@ -15,18 +15,90 @@
 <style>
 :root{
   --fs-scale:1;
-  --bg:#f4f6fa; --card:#ffffff; --ink:#1b2431; --sub:#66748a;
-  --line:#e3e8f0; --accent:#2f6fed; --accent-soft:#eaf1ff;
-  --ok:#1f9d55; --ok-soft:#e6f6ec; --bad:#d93a3a; --bad-soft:#fdeaea;
-  --shadow:0 1px 2px rgba(20,30,50,.06),0 8px 24px rgba(20,30,50,.07);
-  --radius:16px;
+  /* default = indigo light */
+  --bg:#f4f6fa; --card:#ffffff; --ink:#172033; --sub:#5f6d84;
+  --line:#e2e8f1; --accent:#2f6fed; --accent-soft:#edf3ff;
+  --ok:#18884c; --ok-soft:#e7f6ed; --bad:#d23b3b; --bad-soft:#fdecec;
+  --shadow:0 1px 2px rgba(23,36,64,.04),0 14px 36px -12px rgba(23,36,64,.12);
+  --radius:18px;
 }
 html[data-theme="dark"]{
-  --bg:#12161d; --card:#1a2028; --ink:#e7ecf3; --sub:#93a1b5;
-  --line:#2a333f; --accent:#5b91ff; --accent-soft:#1d2838;
-  --ok:#3ecf8e; --ok-soft:#16301f; --bad:#ff6b6b; --bad-soft:#331a1c;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  --bg:#10141c; --card:#1a212c; --ink:#e8eef7; --sub:#9aa8bb;
+  --line:#2b3545; --accent:#6b9bff; --accent-soft:#1b2740;
+  --ok:#3ecf8e; --ok-soft:#142e21; --bad:#ff7a7a; --bad-soft:#351b1e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -14px rgba(0,0,0,.6);
 }
+html[data-skin="ink"]{
+  --bg:#f5efe3; --card:#fbf7ee; --ink:#1f2a36; --sub:#756a5a;
+  --line:#e2d7c3; --accent:#243b53; --accent-soft:#e9e2d2;
+  --ok:#2f6b4f; --ok-soft:#e6eddf; --bad:#9a3f32; --bad-soft:#f3e3da;
+  --shadow:0 1px 0 rgba(60,45,20,.05),0 10px 30px -18px rgba(60,45,20,.35);
+  --radius:12px;
+}
+html[data-theme="dark"][data-skin="ink"]{
+  --bg:#17150f; --card:#211e17; --ink:#f0e7d6; --sub:#b1a48f;
+  --line:#3b352a; --accent:#d8c7a4; --accent-soft:#2c2820;
+  --ok:#86c39f; --ok-soft:#1d2a22; --bad:#e3917f; --bad-soft:#32201b;
+  --shadow:0 1px 0 rgba(0,0,0,.4),0 12px 30px -18px rgba(0,0,0,.8);
+}
+html[data-skin="teal"]{
+  --bg:#f5faf9; --card:#ffffff; --ink:#12302e; --sub:#5c7a77;
+  --line:#dcebe8; --accent:#0d9488; --accent-soft:#e3f6f3;
+  --ok:#159a5b; --ok-soft:#e4f7ec; --bad:#e04f5f; --bad-soft:#fdeaec;
+  --shadow:0 1px 2px rgba(13,80,74,.04),0 18px 40px -20px rgba(13,120,110,.28);
+  --radius:24px;
+}
+html[data-theme="dark"][data-skin="teal"]{
+  --bg:#0c1515; --card:#13201f; --ink:#e4f2f0; --sub:#8fb0ac;
+  --line:#233634; --accent:#2dd4bf; --accent-soft:#16302d;
+  --ok:#4ade80; --ok-soft:#122a1c; --bad:#fb7185; --bad-soft:#331a20;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 44px -20px rgba(0,0,0,.7);
+}
+html[data-skin="ink"] body{
+  background:
+    radial-gradient(900px 380px at 50% -120px, rgba(255,252,244,.9), transparent 70%),
+    var(--bg);
+}
+html[data-theme="dark"][data-skin="ink"] body{
+  background:
+    radial-gradient(900px 380px at 50% -120px, rgba(70,60,40,.35), transparent 70%),
+    var(--bg);
+}
+html[data-skin="teal"] body{
+  background:
+    radial-gradient(1100px 460px at 50% -160px, rgba(45,212,191,.28), transparent 65%),
+    radial-gradient(700px 360px at 95% -40px, rgba(6,182,212,.16), transparent 70%),
+    var(--bg);
+}
+html[data-theme="dark"][data-skin="teal"] body{
+  background:
+    radial-gradient(1100px 460px at 50% -160px, rgba(45,212,191,.14), transparent 65%),
+    radial-gradient(700px 360px at 95% -40px, rgba(6,182,212,.08), transparent 70%),
+    var(--bg);
+}
+html[data-skin="ink"] .qstem,
+html[data-skin="ink"] .brand{
+  font-family:"Songti TC","Songti SC","Noto Serif CJK TC","Noto Serif TC","PMingLiU","STSong",serif;
+}
+html[data-skin="ink"] .brand small{
+  font-family:"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans HK","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+html[data-skin="teal"] .btn,
+html[data-skin="teal"] .chip,
+html[data-skin="teal"] .pill{border-radius:999px}
+html[data-skin="teal"] .btn.primary{
+  background:linear-gradient(135deg,#0d9488,#0f8f9e);border-color:transparent;
+  box-shadow:0 10px 20px -10px rgba(13,148,136,.55);
+}
+html[data-theme="dark"][data-skin="teal"] .btn.primary{color:#06201d}
+.skin-card{padding:16px 18px;margin-bottom:14px}
+.skin-card .field{margin:0}
+.chip .sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:middle;border:1px solid rgba(0,0,0,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.chip.on .sw{border-color:rgba(255,255,255,.55)}
+.chip .sw.indigo{background:linear-gradient(135deg,#4a84f5,#2458c9)}
+.chip .sw.ink{background:linear-gradient(135deg,#f5efe3,#243b53)}
+.chip .sw.teal{background:linear-gradient(135deg,#2dd4bf,#0d9488)}
+.backup-card #backupBody{margin-top:16px}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
@@ -264,9 +336,11 @@ body, p, span, div, li, td, th, .qstem, .opt {
 try{
   var _s=JSON.parse(localStorage.getItem("cisp_v1")||"{}");
   if(_s.theme==="dark") document.documentElement.dataset.theme="dark";
+  var _skin=_s.skin;
+  document.documentElement.dataset.skin=(_skin==="ink"||_skin==="teal"||_skin==="indigo")?_skin:"indigo";
   var _f=Number(_s.fontScale);
   if(_f>0) document.documentElement.style.setProperty("--fs-scale", String(Math.max(0.1, Math.round(_f*10)/10)));
-}catch(e){}
+}catch(e){ document.documentElement.dataset.skin="indigo"; }
 try{
   var _st = window.navigator.standalone === true ||
     (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches));
@@ -291,7 +365,16 @@ try{
       <button type="button" id="fsLabel" title="還原為 100%">100%</button>
       <button type="button" class="btn ghost" id="fsInc" title="放大字號 [+]" aria-label="放大字號">A+</button>
     </div>
-    <button class="btn ghost" id="helpBtn" title="鍵盤快捷鍵 [?]">快捷鍵</button>
+    <button type="button" class="kbd-btn" id="helpBtn" title="鍵盤快捷鍵 [?]" aria-label="鍵盤快捷鍵">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="2.75" y="6.25" width="18.5" height="12.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"></rect>
+        <rect x="5.1" y="9" width="2.2" height="2.2" rx=".4" fill="currentColor"></rect>
+        <rect x="8.4" y="9" width="2.2" height="2.2" rx=".4" fill="currentColor"></rect>
+        <rect x="11.7" y="9" width="2.2" height="2.2" rx=".4" fill="currentColor"></rect>
+        <rect x="15" y="9" width="3.8" height="2.2" rx=".4" fill="currentColor"></rect>
+        <rect x="6.6" y="13.1" width="10.8" height="2.2" rx=".4" fill="currentColor"></rect>
+      </svg>
+    </button>
     <button class="btn ghost" id="themeBtn" title="切換明/暗主題">主題</button>
     <button class="btn ghost hidden" id="homeBtn">返回主頁</button>
   </div>
@@ -434,10 +517,11 @@ function mergeProgress(d){
   if(!d || typeof d!=="object") return false;
   const a = S;
   const b = { wrong:d.wrong||{}, seen:d.seen||{}, mem:d.mem||{}, log:d.log||[],
-              updated:d.updated||0, theme:d.theme, fontScale:d.fontScale, sel:d.sel, study:d.study||null };
+              updated:d.updated||0, theme:d.theme, fontScale:d.fontScale, skin:d.skin, sel:d.sel, study:d.study||null };
   const newer = (b.updated||0) >= (a.updated||0) ? b : a, older = newer===b ? a : b;
   const out = blank();
   out.theme = newer.theme || older.theme || "";
+  out.skin = normalizeSkin(newer.skin || older.skin || "indigo");
   out.fontScale = clampFontScale(newer.fontScale || older.fontScale || FS_DEF);
   out.sel = newer.sel || older.sel;
   out.study = newer.study || older.study || null;
@@ -464,7 +548,7 @@ function importProgressFile(){
   fi.type = "file"; fi.accept = ".json,application/json"; fi.style.display = "none";
   fi.onchange = ()=>{ const f = fi.files && fi.files[0]; if(!f) return;
     f.text().then(t=>{
-      if(mergeProgress(JSON.parse(t))){ save(); renderSetup(); toast("已導入進度：" + f.name); }
+      if(mergeProgress(JSON.parse(t))){ applySkin(S.skin,false); save(); renderSetup(); toast("已導入進度：" + f.name); }
       else toast("這個文件裏沒有進度數據");
     }).catch(()=> toast("讀取失敗，請選本程序導出的進度文件")); };
   document.body.appendChild(fi); fi.click();
@@ -487,7 +571,7 @@ async function initFS(){
   if(p !== "granted"){ FS.need = true; FS.last = "需授權：點「連接進度文件…」重新指向同一個文件"; refreshStore(); return; }
   try{
     const f = await h.getFile();
-    if(mergeProgress(JSON.parse(await f.text()))) save();
+    if(mergeProgress(JSON.parse(await f.text()))){ applySkin(S.skin,false); save(); }
     FS.last = "已讀回 " + new Date().toLocaleTimeString();
     if(!Q) renderSetup();
   }catch(e){}
@@ -548,9 +632,18 @@ function toggleTheme(){
   document.documentElement.dataset.theme = d ? "" : "dark";
   S.theme = document.documentElement.dataset.theme; save();
 }
+const SKINS = ["indigo","ink","teal"];
+function normalizeSkin(s){ return SKINS.indexOf(s) >= 0 ? s : "indigo"; }
+function applySkin(skin, persist){
+  skin = normalizeSkin(skin);
+  document.documentElement.dataset.skin = skin;
+  if (persist !== false && S){ S.skin = skin; save(); }
+}
 document.getElementById("themeBtn").onclick = toggleTheme;
 document.getElementById("helpBtn").onclick = ()=> showHelp(true);
 if (S.theme === "dark") document.documentElement.dataset.theme = "dark";
+S.skin = normalizeSkin(S.skin);
+applySkin(S.skin, false);
 S.fontScale = clampFontScale(S.fontScale);
 applyFontScale(S.fontScale, false);
 document.getElementById("fsDec").onclick = ()=> bumpFontScale(-1);
@@ -982,6 +1075,7 @@ function studySig(sel, mode){
 
 /* ============ setup screen ============ */
 let rangeOpen = false;
+let backupOpen = false;
 function renderSetup(){
   dismissQuizChrome();
   Q = null;
@@ -1001,6 +1095,13 @@ function renderSetup(){
   const resume   = !!(S.study && S.study.sig===studySig(sel,"mem"));
 
   view.innerHTML = `
+  <div class="card skin-card">
+    <div class="field">
+      <label>外觀</label>
+      <div class="chips" id="selSkin"></div>
+    </div>
+  </div>
+
   <div class="modes">
     <div class="card mode" id="mTest">
       <span class="tag">TEST MODE</span>
@@ -1054,15 +1155,20 @@ function renderSetup(){
     </div>
   </div>
 
-  <div class="card">
-    <h2>進度與備份</h2>
-    <p class="note">當前保存位置：<b id="storeNote"></b><span id="storeHint"></span></p>
-    <div class="nav">
-      <button class="btn ghost small" id="fsBtn">連接進度文件…</button>
-      <button class="btn ghost small" id="expBtn">導出進度文件</button>
-      <button class="btn ghost small" id="impBtn">導入進度文件</button>
+  <div class="card range-card backup-card">
+    <button type="button" class="range-toggle" id="backupToggle" aria-expanded="${backupOpen?"true":"false"}">
+      <span>進度與備份</span>
+      <span class="muted" id="backupSummary"></span>
+    </button>
+    <div id="backupBody" class="${backupOpen?"":"hidden"}">
+      <p class="note">當前保存位置：<b id="storeNote"></b><span id="storeHint"></span></p>
+      <div class="nav">
+        <button class="btn ghost small" id="fsBtn">連接進度文件…</button>
+        <button class="btn ghost small" id="expBtn">導出進度文件</button>
+        <button class="btn ghost small" id="impBtn">導入進度文件</button>
+      </div>
+      <p class="note">進度預設只存在本瀏覽器。建議連接進度文件，以免換瀏覽器或清除數據後丟失。</p>
     </div>
-    <p class="note">進度預設只存在本瀏覽器。建議連接進度文件，以免換瀏覽器或清除數據後丟失。</p>
   </div>`;
 
   const bankOpts = [["all","全部題庫",banks.all]];
@@ -1082,6 +1188,18 @@ function renderSetup(){
   chips("selOrder", [["r","隨機順序",0],["s","按題號順序",0]], sel.random?"r":"s",
         v=>{ sel.random = v==="r"; renderSetup(); });
 
+  const skin = normalizeSkin(S.skin);
+  const skinOpts = [
+    ["indigo",'<span class="sw indigo"></span>精修靛藍',0],
+    ["ink",'<span class="sw ink"></span>墨紙考卷',0],
+    ["teal",'<span class="sw teal"></span>青綠學習',0]
+  ];
+  const skinEl = document.getElementById("selSkin");
+  skinEl.innerHTML = skinOpts.map(([v,label])=>
+    `<button type="button" class="chip${v===skin?" on":""}" data-v="${esc(v)}">${label}</button>`
+  ).join("");
+  skinEl.querySelectorAll(".chip").forEach(b=> b.onclick = ()=>{ applySkin(b.dataset.v); renderSetup(); });
+
   document.getElementById("sPool").textContent = poolOf(sel).length;
 
   const rangeBits = [
@@ -1097,6 +1215,14 @@ function renderSetup(){
     document.getElementById("rangeToggle").setAttribute("aria-expanded", rangeOpen?"true":"false");
   };
 
+  const skinLabel = skin==="ink"?"墨紙考卷":skin==="teal"?"青綠學習":"精修靛藍";
+  document.getElementById("backupSummary").textContent = storeNote() + " · 外觀 " + skinLabel;
+  document.getElementById("backupToggle").onclick = ()=>{
+    backupOpen = !backupOpen;
+    document.getElementById("backupBody").classList.toggle("hidden", !backupOpen);
+    document.getElementById("backupToggle").setAttribute("aria-expanded", backupOpen?"true":"false");
+  };
+
   document.getElementById("mTest").onclick = ()=> startQuiz("test");
   document.getElementById("mMem").onclick  = ()=> startQuiz("mem");
   document.getElementById("resetWrong").onclick = ()=>{
@@ -1105,7 +1231,10 @@ function renderSetup(){
   };
   document.getElementById("resetAll").onclick = ()=>{
     if(!confirm("清除全部答題記錄、錯題本和背題進度？")) return;
-    const keepTheme=S.theme, keepFont=S.fontScale; localStorage.removeItem(LS); S = blank(); S.sel = S.sel || sel; S.theme=keepTheme; S.fontScale=clampFontScale(keepFont); applyFontScale(S.fontScale,false); save(); renderSetup(); toast("進度已清除");
+    const keepTheme=S.theme, keepFont=S.fontScale, keepSkin=S.skin;
+    localStorage.removeItem(LS); S = blank(); S.sel = S.sel || sel;
+    S.theme=keepTheme; S.fontScale=clampFontScale(keepFont); S.skin=normalizeSkin(keepSkin);
+    applyFontScale(S.fontScale,false); applySkin(S.skin,false); save(); renderSetup(); toast("進度已清除");
   };
   document.getElementById("expBtn").onclick = exportProgress;
   document.getElementById("impBtn").onclick = importProgressFile;
